@@ -1,4 +1,5 @@
-import { confirmPayment, onlinePaymentReady, siteUrl } from "@/lib/sslcommerz";
+import { siteUrl } from "@/lib/site";
+import { confirmPayment, onlinePaymentReady } from "@/lib/sslcommerz";
 import { failPayment } from "@/lib/orders";
 
 const go = (path: string) => new Response(null, { status: 303, headers: { Location: `${siteUrl()}${path}` } });

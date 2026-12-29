@@ -1,5 +1,5 @@
 import { count, eq } from "drizzle-orm";
-import { banners, categories, coupons, db, orderEvents, orders, products, users, variants, type Spec } from "../src/db";
+import { banners, categories, coupons, db, orderEvents, orders, products, settings, users, variants, type Spec } from "../src/db";
 import { createOrder, changeStatus } from "../src/lib/orders";
 import { hashPassword } from "../src/lib/password";
 
@@ -33,42 +33,56 @@ const list: P[] = [
   { c: "accessories", n: "Shuto 65W Charger", b: "Shuto", en: "Charges a laptop and a phone together. Comes with a 2 m cable.", bn: "ল্যাপটপ আর ফোন একসাথে চার্জ হয়। সাথে ২ মিটার কেবল।", opts: [["", 3290, 3900]], cols: ["silver", "ink"], specs: [s("port", "2 USB-C, 1 USB-A"), s("war", "18 months")] },
 ];
 
-async function main() {
-  const [{ n }] = await db.select({ n: count() }).from(products);
-  if (n > 0) { console.log("The catalogue already has products, so nothing was added."); process.exit(0); }
-  const email = process.env.ADMIN_EMAIL?.toLowerCase(), password = process.env.ADMIN_PASSWORD;
-  if (!email || !password || password.length < 10) throw new Error("Set ADMIN_EMAIL and ADMIN_PASSWORD (10+ characters) first.");
-  await db.insert(users).values({ name: "Admin", email, passwordHash: await hashPassword(password), role: "admin" }).onConflictDoNothing();
+async function ensureAdmin() {
+  const email = process.env.ADMIN_EMAIL?.trim().toLowerCase(), password = process.env.ADMIN_PASSWORD?.trim();
+  if (!email || !password || password.length < 10) {
+    console.warn("No admin account was made. Set ADMIN_EMAIL and an ADMIN_PASSWORD of 10+ characters, then run this again.");
+    return;
+  }
+  const made = await db.insert(users).values({ name: "Admin", email, passwordHash: await hashPassword(password), role: "admin" }).onConflictDoNothing().returning();
+  console.log(made.length ? "Admin account created." : "An account with the admin email already exists; its password was not changed.");
+}
 
-  const catIds: Record<string, number> = {};
-  for (const [i, [slug, nameEn, nameBn, art]] of cats.entries())
-    catIds[slug] = (await db.insert(categories).values({ slug, nameEn, nameBn, art, sort: i }).returning())[0].id;
+async function main() {
+  await ensureAdmin();
+  // The marker stops a later deploy from bringing the samples back after the owner deletes them.
+  const [marker] = await db.select().from(settings).where(eq(settings.key, "seeded"));
+  const [{ n }] = await db.select({ n: count() }).from(products);
+  if (marker || n > 0) { console.log("The sample catalogue was already added, so nothing changed."); process.exit(0); }
 
   const vIds: number[] = [];
+  await db.transaction(async (tx) => {
+  const catIds: Record<string, number> = {};
+  for (const [i, [slug, nameEn, nameBn, art]] of cats.entries())
+    catIds[slug] = (await tx.insert(categories).values({ slug, nameEn, nameBn, art, sort: i }).returning())[0].id;
+
   for (const [pi, p] of list.entries()) {
     const slug = p.n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    const [row] = await db.insert(products).values({
+    const [row] = await tx.insert(products).values({
       slug, name: p.n, brand: p.b, categoryId: catIds[p.c], summaryEn: p.en, summaryBn: p.bn,
       specs: p.specs.map(([en, bn, value]): Spec => ({ en, bn, value })), status: "active", featured: !!p.feat, condition: p.used ? "used" : "new",
       createdAt: new Date(Date.now() - (list.length - pi) * 86400_000),
     }).returning();
     let sort = 0;
     for (const [oi, [option, price, compareAt]] of p.opts.entries()) for (const c of p.cols) {
-      const [v] = await db.insert(variants).values({
+      const [v] = await tx.insert(variants).values({
         productId: row.id, sku: `${p.b.slice(0, 3).toUpperCase()}-${row.id}-${oi + 1}${c.slice(0, 2).toUpperCase()}`, option, colorName: C[c][0], colorHex: C[c][1],
         price, compareAt: compareAt ?? null, stock: p.stock ?? 8 + ((row.id * 7 + sort * 5) % 17), sort: sort++,
       }).returning();
       if (!p.used && !p.stock) vIds.push(v.id);
     }
   }
-  await db.insert(coupons).values([
+  await tx.insert(coupons).values([
     { code: "NOTUN10", type: "percent", value: 10, minOrder: 5000, maxDiscount: 3000 },
     { code: "TAROKA500", type: "fixed", value: 500, minOrder: 10000, usageLimit: 100 },
   ]);
-  await db.insert(banners).values([
+  await tx.insert(banners).values([
     { titleEn: "Two days on one charge", titleBn: "এক চার্জে দুই দিন", textEn: "Jonaki Lite, from ৳24,900", textBn: "জোনাকি লাইট, শুরু ৳২৪,৯০০ থেকে", href: "/products/jonaki-lite", art: "phone", sort: 0 },
     { titleEn: "Used, checked, guaranteed", titleBn: "ব্যবহৃত, পরীক্ষিত, ওয়ারেন্টিসহ", textEn: "Every used device is tested by hand before sale", textBn: "বিক্রির আগে প্রতিটি ব্যবহৃত ডিভাইস হাতে পরীক্ষা করা হয়", href: "/products?condition=used", art: "laptop", sort: 1 },
   ]);
+
+  await tx.insert(settings).values({ key: "seeded", value: true });
+  });
 
   if (process.argv.includes("--demo-orders")) {
     const people = ["Sample Customer A", "Sample Customer B", "Sample Customer C", "Sample Customer D", "Sample Customer E"];
@@ -82,7 +96,7 @@ async function main() {
       await db.update(orderEvents).set({ createdAt }).where(eq(orderEvents.orderId, o.id));
     }
   }
-  console.log(`Added ${list.length} products and the admin account ${email}.`);
+  console.log(`Added ${list.length} products.`);
   process.exit(0);
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+main().catch((e) => { console.error("Database step failed:", e?.cause?.message ?? e?.message ?? e); process.exit(1); });

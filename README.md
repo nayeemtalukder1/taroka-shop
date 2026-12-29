@@ -28,9 +28,11 @@ Log in at `/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
 ## Put it online
 
-1. Create a PostgreSQL database (Neon and Supabase both work) and run `db:migrate` and `db:seed` against its connection string.
-2. Import this repository in Vercel, or any host that runs Node.js.
-3. Set the variables from `.env.example`. `SITE_URL` must be the real `https://` address: login cookies, uploads and payment callbacks depend on it.
+1. Create a PostgreSQL database (Neon and Supabase both work).
+2. Import this repository in Vercel and set `DATABASE_URL`, `ADMIN_EMAIL` and `ADMIN_PASSWORD`. On Supabase, use the **Transaction pooler** address.
+3. Deploy. Production deploys create the tables, the admin account and the sample catalogue themselves; later deploys leave your data alone.
+
+On another host, run `npm run db:migrate` and `npm run db:seed` once, and set `SITE_URL` to the real `https://` address: login cookies, uploads and payment callbacks depend on it. On Vercel it is detected; set it when you use your own domain.
 
 Run the site behind a proxy that sets `X-Real-IP` or `X-Forwarded-For` itself (Vercel does). Login and order limits count by that address.
 

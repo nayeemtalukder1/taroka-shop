@@ -11,7 +11,7 @@ import { getProduct, hasBought, listProducts } from "@/lib/catalog";
 import { day, num } from "@/lib/i18n";
 import { getT } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
-import { siteUrl } from "@/lib/sslcommerz";
+import { siteUrl } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

@@ -2,11 +2,11 @@ import "server-only";
 import { eq } from "drizzle-orm";
 import { db, orders } from "@/db";
 import { markPaid } from "./orders";
+import { siteUrl } from "./site";
 
 const base = () => process.env.SSLCZ_BASE_URL
   ?? (process.env.SSLCZ_MODE === "live" ? "https://securepay.sslcommerz.com" : "https://sandbox.sslcommerz.com");
 export const onlinePaymentReady = () => !!(process.env.SSLCZ_STORE_ID && process.env.SSLCZ_STORE_PASSWORD);
-export const siteUrl = () => (process.env.SITE_URL ?? "http://localhost:3000").replace(/\/$/, "");
 
 export async function paymentPage(o: typeof orders.$inferSelect): Promise<string | null> {
   const back = `${siteUrl()}/api/payment`;

@@ -4,6 +4,7 @@ import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
+import { siteUrl } from "./site";
 import { db, rateLimits, sessions, users } from "@/db";
 
 const COOKIE = "session";
@@ -11,7 +12,7 @@ const LIFETIME = 30 * 24 * 3600 * 1000;
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 export const cookieOptions = {
   httpOnly: true, sameSite: "lax" as const, path: "/",
-  secure: (process.env.SITE_URL ?? "").startsWith("https://"),
+  secure: siteUrl().startsWith("https://"),
 };
 
 export const getUser = cache(async () => {
