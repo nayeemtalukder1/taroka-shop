@@ -18,7 +18,9 @@ export async function login(_: FormState, form: FormData): Promise<FormState> {
     return { error: t("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার চেষ্টা করুন।", "Too many tries. Try again in 15 minutes.") };
   const [user] = await db.select().from(users).where(eq(users.email, email));
   const good = await verifyPassword(password, user?.passwordHash ?? (await decoy));
-  if (!user || !good) return { error: t("ইমেইল বা পাসওয়ার্ড মেলেনি।", "The email or password does not match.") };
+  // The admin page gives customers the same answer as a wrong password.
+  const wrongDoor = form.get("area") === "admin" && user?.role !== "admin";
+  if (!user || !good || wrongDoor) return { error: t("ইমেইল বা পাসওয়ার্ড মেলেনি।", "The email or password does not match.") };
   await startSession(user.id);
   redirect(v.safePath(form.get("next"), user.role === "customer" ? "/account" : "/admin"));
 }
@@ -36,9 +38,9 @@ export async function register(_: FormState, form: FormData): Promise<FormState>
   redirect(v.safePath(form.get("next"), "/account"));
 }
 
-export async function logout() {
+export async function logout(form: FormData) {
   await endSession();
-  redirect("/");
+  redirect(form.get("area") === "admin" ? "/admin/login" : "/");
 }
 
 export async function saveProfile(_: FormState, form: FormData): Promise<FormState> {
@@ -54,12 +56,12 @@ export async function saveProfile(_: FormState, form: FormData): Promise<FormSta
 
 /** Opens the admin panel read-only, with customer details masked. */
 export async function demoLogin() {
-  if (process.env.DEMO_ADMIN !== "1") redirect("/login");
+  if (process.env.DEMO_ADMIN !== "1") redirect("/admin/login");
   const email = "viewer@demo.invalid";
   // "!" is not a valid hash, so nobody can log in to this account with a password.
   await db.insert(users).values({ name: "Demo viewer", email, passwordHash: "!", role: "viewer" }).onConflictDoNothing();
   const [user] = await db.select().from(users).where(eq(users.email, email));
-  if (user?.role !== "viewer") redirect("/login");
+  if (user?.role !== "viewer") redirect("/admin/login");
   await startSession(user.id);
   redirect("/admin");
 }

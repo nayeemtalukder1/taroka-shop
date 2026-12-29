@@ -167,5 +167,5 @@ export async function changePassword(_: FormState, f: FormData): Promise<FormSta
   if (next.length < 10 || next.length > 200) return { error: t("নতুন পাসওয়ার্ড অন্তত ১০ অক্ষরের দিন।", "Use at least 10 characters for the new password.") };
   await db.update(users).set({ passwordHash: await hashPassword(next) }).where(eq(users.id, admin.id));
   await db.delete(sessions).where(eq(sessions.userId, admin.id));
-  redirect("/login");
+  redirect("/admin/login");
 }

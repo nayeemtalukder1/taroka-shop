@@ -10,7 +10,7 @@ A gadget store in Bangla and English, with its own admin panel. Built as a portf
 
 **The shop** manages products, photos, variants, stock, orders, refunds, categories, coupons, banners, reviews and settings, and sees sales for the last 30 days. Orders export to CSV.
 
-**Portfolio visitors** can open the admin panel read-only from the login page. Customer details are masked. Set `DEMO_ADMIN=0` to turn this off.
+**Portfolio visitors** can open the admin panel read-only from `/admin/login`. Customer details are masked. Set `DEMO_ADMIN=0` to turn this off.
 
 ## Run it locally
 
@@ -24,7 +24,7 @@ npm run db:seed -- --demo-orders   # leave the flag off to start with no sample 
 npm run dev
 ```
 
-Log in at `/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+Log in at `/admin/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 
 ## Put it online
 

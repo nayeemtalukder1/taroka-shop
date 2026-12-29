@@ -14,6 +14,13 @@ export function LoginForm({ lang, next }: { lang: Lang; next: string }) {
     <Notice state={state} /><Submit className="w-full">{t("লগইন করুন", "Log in")}</Submit>
     <p>{t("অ্যাকাউন্ট নেই?", "No account?")} <Link className="link" href={`/register${next ? `?next=${encodeURIComponent(next)}` : ""}`}>{t("অ্যাকাউন্ট খুলুন", "Create one")}</Link></p></form>;
 }
+export function AdminLoginForm({ lang }: { lang: Lang }) {
+  const t = translator(lang), [state, action] = useActionState(login, null);
+  return <form action={action} className="space-y-4"><input type="hidden" name="area" value="admin" />
+    <Field label={t("ইমেইল", "Email")} name="email" type="email" autoComplete="email" required />
+    <Field label={t("পাসওয়ার্ড", "Password")} name="password" type="password" autoComplete="current-password" required />
+    <Notice state={state} /><Submit className="w-full">{t("লগইন করুন", "Log in")}</Submit></form>;
+}
 export function RegisterForm({ lang, next }: { lang: Lang; next: string }) {
   const t = translator(lang), [state, action] = useActionState(register, null);
   return <form action={action} className="space-y-4"><input type="hidden" name="next" value={next} />

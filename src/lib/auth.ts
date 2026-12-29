@@ -42,7 +42,7 @@ export async function endSession() {
 /** For admin pages: admins and read-only demo viewers. */
 export async function requirePanel() {
   const user = await getUser();
-  if (!user) redirect("/login?next=/admin");
+  if (!user) redirect("/admin/login");
   if (user.role === "customer") redirect("/account");
   return { ...user, canEdit: user.role === "admin" };
 }
