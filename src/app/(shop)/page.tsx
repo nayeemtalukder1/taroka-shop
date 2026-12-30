@@ -4,7 +4,7 @@ import { ProductGrid } from "@/components/product-card";
 import { Showcase, type ShowItem } from "@/components/shop/showcase";
 import { banners, db } from "@/db";
 import { getProduct, listCategories, listProducts } from "@/lib/catalog";
-import { kindPhoto, sized } from "@/lib/demo-photos";
+import { categoryPhoto, kindPhoto } from "@/lib/demo-photos";
 import { getT } from "@/lib/lang";
 
 export default async function Home() {
@@ -30,7 +30,7 @@ export default async function Home() {
           {cats.map((c) => (
             <li key={c.id}><Link href={`/products?category=${c.slug}`} className="group block text-center font-semibold hover:text-brand">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <span className="mb-2 block aspect-square overflow-hidden rounded-full bg-mist"><img src={sized(kindPhoto(c.art), 320, 320)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></span>{t(c.nameBn, c.nameEn)}
+              <span className="mx-auto mb-2 block aspect-square max-w-[7.5rem] overflow-hidden rounded-full bg-mist"><img src={categoryPhoto(c.art)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></span>{t(c.nameBn, c.nameEn)}
             </Link></li>
           ))}
         </ul>
