@@ -4,6 +4,7 @@ import { after, before, test } from "node:test";
 import { eq, sql } from "drizzle-orm";
 import { categories, coupons, db, orders, products, variants } from "../src/db";
 import { changeStatus, createOrder, failPayment, markPaid, OrderError, recordRefund, releaseAbandoned, settleManual, submitTrx, type OrderInput } from "../src/lib/orders";
+import { understand } from "../src/lib/ask";
 import { couponDiscount, emiMonthly, shippingFee } from "../src/lib/pricing";
 import { defaultSettings } from "../src/lib/settings-shape";
 import { phone, safePath, trx } from "../src/lib/validate";
@@ -105,6 +106,17 @@ test("a bKash order waits for the shop to match its transaction, and one ID pays
   assert.equal((await read(c.id)).status, "cancelled");
   assert.equal((await read(b.id)).status, "pending", "an order with an ID is never dropped automatically");
   assert.equal(trx.parse({ payer: who.phone, trxId: " 9a৭b 6c5d4e " }).trxId, "9A7B6C5D4E");
+});
+
+test("a sentence becomes filters", () => {
+  const is = (s: string, want: object) => assert.deepEqual(JSON.parse(JSON.stringify(understand(s))), { words: "", ...want }, s);
+  is("৩০ হাজারের মধ্যে ফোন", { art: "phone", max: 30000 });
+  is("used laptop under 60k", { art: "laptop", max: 60000, used: true });
+  is("২০ থেকে ৩০ হাজার টাকার মধ্যে হেডফোন", { art: "audio", min: 20000, max: 30000 });
+  is("১.৫ লাখের উপরে ল্যাপটপ", { art: "laptop", min: 150000 });
+  is("phone 25,000", { art: "phone", max: 25000 });
+  is("Jonaki 9", { words: "jonaki 9" });
+  is("অফারে হেডফোন", { art: "audio", offer: true });
 });
 
 test("pricing and input rules", () => {

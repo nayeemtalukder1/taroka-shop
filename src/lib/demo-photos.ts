@@ -47,3 +47,14 @@ export const colourShot = (images: string[], colour: string) => images.findIndex
 export const isDemoPhoto = (src: string) => src.startsWith("https://images.unsplash.com/");
 /** The same photo at the size it is shown, so small cards do not download large files. */
 export const sized = (src: string, w: number, h = Math.round((w * 5) / 6)) => (isDemoPhoto(src) ? src.replace(/w=\d+&h=\d+/, `w=${w}&h=${h}`) : src);
+
+/** The same studio picture with its white background removed (public/cutouts), or null for any other picture. */
+export const cutout = (src: string | null | undefined) => (src && isStudioShot(src) ? src.replace("/samples/", "/cutouts/") : null);
+/** The colour a product brings to the page. White text reads on every one of them. */
+const stages: Record<string, string> = {
+  "meghna-book-14": "#0a3bc4", "meghna-book-pro-16": "#26354a", "rupsha-note-15": "#40566e", "meghna-book-13-2024": "#8a5e00",
+  "jonaki-9": "#345cb4", "jonaki-9-ultra": "#b23c06", "jonaki-lite": "#0b6a5e", "jonaki-8": "#2b3152",
+  "shapla-pad-11": "#c41f62", "shapla-pad-pro-13": "#3a2fae", "projapoti-watch-3": "#6d4527", "tuntuni-buds": "#00739f",
+  "tuntuni-studio": "#5553b0", "padma-one-24": "#4564bd", "padma-mini": "#59636f", "shuto-65w-charger": "#0b4f8a",
+};
+export const stageColor = (slug: string, hex: string) => stages[slug] ?? `color-mix(in oklab, ${hex} 45%, #031533)`;

@@ -21,14 +21,14 @@ export function ProductCard({ p, lang, big, morph }: { p: Card; lang: Lang; big?
   // Pointing at a product with pictures in more than one colour shows the next colour.
   const other = p.images[1] && isStudioShot(p.images[1]) && <div aria-hidden className="absolute inset-0 bg-mist opacity-0 transition-opacity duration-500 group-hover:opacity-100"><ProductPhoto images={[p.images[1]]} art={p.art} color={p.color} alt="" className="h-full w-full transition duration-500 ease-out group-hover:scale-[1.07]" /></div>;
   return (
-    <article className={`rise lift group relative flex flex-col rounded-xl border border-line bg-white p-2.5 pb-4 sm:p-3 sm:pb-4 ${big ? "col-span-2 row-span-2" : ""}`}>
-      <div className={`relative overflow-hidden rounded-lg bg-mist ${big ? "min-h-64 flex-1" : "aspect-[6/5]"}`}>
+    <article className={`rise lift group relative flex flex-col rounded-3xl border border-line bg-white p-2.5 pb-4 sm:p-3 sm:pb-5 ${big ? "col-span-2 row-span-2" : ""}`}>
+      <div className={`relative overflow-hidden rounded-2xl bg-mist ${big ? "min-h-64 flex-1" : "aspect-[6/5]"}`}>
         {morph ? <ViewTransition name={`product-${p.id}`} share="product" default="none">{photo}</ViewTransition> : photo}
         {other}
-        <span aria-hidden className="absolute inset-x-3 bottom-3 hidden translate-y-4 rounded-md bg-brand py-2 text-center font-semibold text-white opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:lg:block">{t("বিস্তারিত দেখুন", "See details")}</span>
+        <span aria-hidden className="absolute inset-x-3 bottom-3 hidden translate-y-4 rounded-full bg-brand py-2 text-center font-semibold text-white opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:lg:block">{t("বিস্তারিত দেখুন", "See details")}</span>
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1 text-sm font-semibold">
-          {off > 0 && <span className="rounded bg-brand text-white px-2.5 py-0.5">{t(`${num(off, lang)}% ছাড়`, `${off}% off`)}</span>}
-          {p.condition === "used" && <span className="rounded bg-ink px-2.5 py-0.5 text-white">{t("ব্যবহৃত", "Used")}</span>}
+          {off > 0 && <span className="rounded-full bg-brand text-white px-2.5 py-0.5">{t(`${num(off, lang)}% ছাড়`, `${off}% off`)}</span>}
+          {p.condition === "used" && <span className="rounded-full bg-ink px-2.5 py-0.5 text-white">{t("ব্যবহৃত", "Used")}</span>}
         </div>
       </div>
       <h3 className={`mt-3 group-hover:text-brand ${big ? "sign text-3xl" : "text-lg font-semibold"}`}>

@@ -1,7 +1,9 @@
+import { UserRound } from "lucide-react";
 import Link from "next/link";
 import { setLang } from "@/app/actions/shop";
 import { CartLink } from "@/components/cart-link";
 import { Logo } from "@/components/logo";
+import { SearchPanel } from "@/components/shop/search-panel";
 import { ShopNav } from "@/components/shop/shop-nav";
 import { getUser } from "@/lib/auth";
 import { listCategories } from "@/lib/catalog";
@@ -11,26 +13,24 @@ import { getSettings } from "@/lib/settings";
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const [{ lang, t }, s, cats, user] = await Promise.all([getT(), getSettings(), listCategories(), getUser()]);
   const wa = s.whatsapp.replace(/\D/g, "");
+  const links = [...cats.map((c): [string, string] => [`/products?category=${c.slug}`, t(c.nameBn, c.nameEn)]), ["/products?condition=used", t("ব্যবহৃত", "Used")] as [string, string], ["/products?offer=1", t("অফার", "Offers")] as [string, string]];
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("মূল অংশে যান", "Skip to content")}</a>
-      <header className="site-header border-b border-line bg-white md:sticky md:top-0 md:z-30">
-        <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-3 py-3 md:gap-x-5">
-          <Link href="/" className="block text-brand"><Logo name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-[1.8rem] w-auto md:h-12" /></Link>
-          <form action="/products" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto md:flex-1">
-            <input name="q" type="search" className="field" aria-label={t("পণ্য খুঁজুন", "Search products")} placeholder={t("ফোন, ল্যাপটপ, চার্জার খুঁজুন", "Search phones, laptops, chargers")} />
-            <button className="btn btn-quiet">{t("খুঁজুন", "Search")}</button>
-          </form>
-          <div className="ml-auto flex items-center gap-3 sm:gap-4">
-            <form action={setLang}><input type="hidden" name="lang" value={lang === "bn" ? "en" : "bn"} /><button className="link min-h-11" lang={lang === "bn" ? "en" : "bn"}>{lang === "bn" ? "English" : "বাংলা"}</button></form>
-            <Link href={user ? (user.role === "customer" ? "/account" : "/admin") : "/login"} className="link">{user ? t("অ্যাকাউন্ট", "Account") : t("লগইন", "Log in")}</Link>
+      <header className="sticky top-3 z-30 mx-3 rounded-full border border-line/70 bg-white/90 shadow-[0_10px_30px_-14px_rgba(3,21,51,.4)] backdrop-blur-xl xl:mx-auto xl:w-full xl:max-w-[84rem]">
+        <div className="flex h-[3.75rem] items-center justify-between gap-2 pl-5 pr-2">
+          <Link href="/" className="block shrink-0 text-brand"><Logo name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-[1.7rem] w-auto sm:h-9" /></Link>
+          <div className="hidden xl:block"><ShopNav label={t("ক্যাটাগরি", "Categories")} items={links} /></div>
+          <div className="flex items-center sm:gap-1">
+            <SearchPanel lang={lang} links={links} />
+            <form action={setLang}><input type="hidden" name="lang" value={lang === "bn" ? "en" : "bn"} /><button className="min-h-11 rounded-full px-2.5 font-medium transition hover:text-brand" lang={lang === "bn" ? "en" : "bn"}>{lang === "bn" ? "EN" : "বাং"}<span className="sr-only">{lang === "bn" ? " English" : " বাংলা"}</span></button></form>
+            <Link href={user ? (user.role === "customer" ? "/account" : "/admin") : "/login"} aria-label={user ? t("অ্যাকাউন্ট", "Account") : t("লগইন", "Log in")} title={user ? t("অ্যাকাউন্ট", "Account") : t("লগইন", "Log in")} className="grid size-11 place-items-center rounded-full transition hover:bg-mist hover:text-brand"><UserRound aria-hidden className="size-[1.4rem]" /></Link>
             <CartLink lang={lang} />
           </div>
         </div>
-        <ShopNav label={t("ক্যাটাগরি", "Categories")} items={[...cats.map((c): [string, string] => [`/products?category=${c.slug}`, t(c.nameBn, c.nameEn)]), ["/products?condition=used", t("ব্যবহৃত", "Used")], ["/products?offer=1", t("অফার", "Offers")]]} />
       </header>
-      <main id="main" className="flex-1">{children}</main>
-      <footer className="mt-20 bg-ink text-white">
+      <main id="main" className="flex-1 pt-6">{children}</main>
+      <footer className="mt-24 rounded-t-[2rem] bg-ink text-white">
         <div className="wrap grid gap-10 py-12 sm:grid-cols-3">
           <div>
             <p className="text-accent"><Logo dark name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-14 w-auto" /></p>
