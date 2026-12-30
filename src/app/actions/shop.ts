@@ -6,6 +6,7 @@ import { revalidatePath } from "next/cache";
 import { categories, coupons, db, orders, products, reviews, variants } from "@/db";
 import { allow, clientIp, cookieOptions, getUser } from "@/lib/auth";
 import { hasBought } from "@/lib/catalog";
+import { withPhotos } from "@/lib/demo-photos";
 import { getT } from "@/lib/lang";
 import { createOrder, failPayment, OrderError, releaseAbandoned } from "@/lib/orders";
 import { couponDiscount, shippingFee, type CouponProblem } from "@/lib/pricing";
@@ -27,7 +28,7 @@ export async function quote(rawLines: unknown, coupon: string, district: string)
     .where(and(inArray(variants.id, ids), eq(products.status, "active"))) : [];
   const items = lines.flatMap((l) => {
     const r = rows.find((x) => x.v.id === l.variantId);
-    return r ? [{ ...l, name: r.name, slug: r.slug, images: r.images, art: r.art, color: r.v.colorHex, detail: [r.v.option, r.v.colorName].filter(Boolean).join(", "), price: r.v.price, stock: r.v.stock }] : [];
+    return r ? [{ ...l, name: r.name, slug: r.slug, images: withPhotos(r.slug, r.images), art: r.art, color: r.v.colorHex, detail: [r.v.option, r.v.colorName].filter(Boolean).join(", "), price: r.v.price, stock: r.v.stock }] : [];
   });
   const subtotal = items.reduce((n, i) => n + i.price * i.qty, 0);
   let discount = 0, couponProblem: CouponProblem | null = null;

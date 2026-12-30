@@ -1,15 +1,11 @@
 import { asc, eq } from "drizzle-orm";
 import Link from "next/link";
-import { DeviceArt } from "@/components/device-art";
 import { ProductGrid } from "@/components/product-card";
-import { HeroScene } from "@/components/shop/hero-scene";
 import { Showcase, type ShowItem } from "@/components/shop/showcase";
-import { ScrollDevice, WakeGroup } from "@/components/shop/wake";
 import { banners, db } from "@/db";
 import { getProduct, listCategories, listProducts } from "@/lib/catalog";
+import { kindPhoto, sized } from "@/lib/demo-photos";
 import { getT } from "@/lib/lang";
-
-const tint: Record<string, string> = { laptop: "#c9ccd4", phone: "#4c7a5d", tablet: "#d98aa0", watch: "#d9a62e", audio: "#3b4d8f", desktop: "#4c7a5d", accessory: "#c9ccd4" };
 
 export default async function Home() {
   const [{ lang, t }, signs, cats, featured, offers] = await Promise.all([
@@ -28,21 +24,16 @@ export default async function Home() {
     <>
       <h1 className="sr-only">{t("ল্যাপটপ, ফোন ও গ্যাজেটের দোকান", "Laptop, phone and gadget shop")}</h1>
       {showing && <Showcase items={show} lang={lang} />}
-      {main && (
-        <HeroScene art={main.art} image={main.image} dayLabel={t("দিন করুন", "Make it day")} nightLabel={t("রাত করুন", "Make it night")}>
-          <h2 className="sign text-[clamp(3rem,8vw,6.75rem)] !leading-[1.18] text-accent">{t(main.titleBn, main.titleEn)}</h2>
-          <p className="mt-4 text-xl font-medium">{t(main.textBn, main.textEn)}</p>
-          <Link href={main.href} className="btn mt-7 !bg-white !text-ink hover:!bg-accent">{t("দেখে নিন", "Take a look")}</Link>
-        </HeroScene>
-      )}
-      <nav aria-label={t("ক্যাটাগরি অনুযায়ী কিনুন", "Shop by category")} className="bg-ink text-white">
-        <WakeGroup as="ul" className="wrap grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7">
+      {main && <Banner b={main} t={t} top />}
+      <nav aria-label={t("ক্যাটাগরি অনুযায়ী কিনুন", "Shop by category")} className="wrap pt-10">
+        <ul className="grid grid-cols-4 gap-x-3 gap-y-5 lg:grid-cols-7 lg:gap-x-5">
           {cats.map((c) => (
-            <li key={c.id}><Link href={`/products?category=${c.slug}`} className="wake flex flex-col items-center gap-1 py-5 font-semibold hover:text-accent">
-              <DeviceArt art={c.art} color={tint[c.art] ?? "#c9ccd4"} className="h-16" />{t(c.nameBn, c.nameEn)}
+            <li key={c.id}><Link href={`/products?category=${c.slug}`} className="group block text-center font-semibold hover:text-brand">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <span className="mb-2 block aspect-square overflow-hidden rounded-full bg-mist"><img src={sized(kindPhoto(c.art), 320, 320)} alt="" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]" /></span>{t(c.nameBn, c.nameEn)}
             </Link></li>
           ))}
-        </WakeGroup>
+        </ul>
       </nav>
       <section className="wrap pt-14">
         <div className="mb-6 flex items-baseline justify-between gap-4">
@@ -51,17 +42,7 @@ export default async function Home() {
         </div>
         <ProductGrid items={featured.items.slice(0, 9)} lang={lang} lead={featured.items.length >= 9} morph />
       </section>
-      {rest.map((b) => (
-        <section key={b.id} className="wrap pt-16">
-          <Link href={b.href} className="grid items-center overflow-hidden rounded-lg bg-accent px-6 py-10 hover:bg-[#33d1f8] md:grid-cols-[1.4fr_1fr] md:px-12">
-            <div><h2 className="sign text-3xl md:text-6xl">{t(b.titleBn, b.titleEn)}</h2><p className="mt-3 text-lg">{t(b.textBn, b.textEn)}</p></div>
-            {b.image
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={b.image} alt="" className="mx-auto max-h-52 object-contain" />
-              : <ScrollDevice art={b.art} color="#ffffff" className="mx-auto mt-4 h-44 md:mt-0 md:h-72" />}
-          </Link>
-        </section>
-      ))}
+      {rest.map((b) => <section key={b.id} className="wrap pt-16"><Banner b={b} t={t} /></section>)}
       {offers.items.length > 0 && (
         <section className="wrap pt-16">
           <h2 className="sign mb-6 text-3xl">{t("এখন কম দামে", "Reduced right now")}</h2>
@@ -79,4 +60,12 @@ export default async function Home() {
       </section>
     </>
   );
+}
+
+function Banner({ b, t, top }: { b: typeof banners.$inferSelect; t: (bn: string, en: string) => string; top?: boolean }) {
+  return <Link href={b.href} className={`group grid overflow-hidden bg-ink text-white md:grid-cols-2 ${top ? "" : "rounded-lg"}`}>
+    <div className="flex flex-col items-start justify-center px-6 py-10 md:px-12 md:py-16"><h2 className="sign text-3xl leading-tight md:text-5xl">{t(b.titleBn, b.titleEn)}</h2><p className="mt-3 text-lg text-white/85">{t(b.textBn, b.textEn)}</p><span className="btn mt-7 group-hover:!bg-white group-hover:!text-ink">{t("দেখে নিন", "Take a look")}</span></div>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <div className="min-h-56 overflow-hidden"><img src={b.image ?? kindPhoto(b.art)} alt="" className={`h-full max-h-[28rem] w-full transition-transform duration-700 group-hover:scale-[1.03] ${b.image ? "object-contain" : "object-cover"}`} /></div>
+  </Link>;
 }

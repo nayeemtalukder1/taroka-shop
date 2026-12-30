@@ -1,4 +1,5 @@
 import { and, asc, count, desc, eq, gte, ilike, inArray, lte, ne, or, sql, type SQL } from "drizzle-orm";
+import { withPhotos } from "@/lib/demo-photos";
 import { categories, db, orderItems, orders, products, reviews, variants } from "@/db";
 
 const agg = db.select({
@@ -43,7 +44,7 @@ export async function listProducts(f: Filters, limit = PAGE_SIZE) {
     base().orderBy(order, asc(products.id)).limit(limit).offset(((f.page ?? 1) - 1) * limit),
     db.select({ total: count() }).from(products).innerJoin(categories, eq(categories.id, products.categoryId)).innerJoin(agg, eq(agg.productId, products.id)).where(and(...where)),
   ]);
-  return { items, total, pages: Math.max(1, Math.ceil(total / limit)) };
+  return { items: items.map((p) => ({ ...p, images: withPhotos(p.slug, p.images) })), total, pages: Math.max(1, Math.ceil(total / limit)) };
 }
 export type Card = Awaited<ReturnType<typeof listProducts>>["items"][number];
 
@@ -58,7 +59,7 @@ export async function getProduct(slug: string) {
     db.select().from(variants).where(eq(variants.productId, row.product.id)).orderBy(asc(variants.sort), asc(variants.id)),
     db.select({ average: sql<number | null>`avg(${reviews.rating})::float`, total: count() }).from(reviews).where(and(eq(reviews.productId, row.product.id), eq(reviews.status, "approved"))),
   ]);
-  return { ...row, variants: vs, rating };
+  return { ...row, product: { ...row.product, images: withPhotos(row.product.slug, row.product.images) }, variants: vs, rating };
 }
 
 export async function hasBought(userId: string, productId: number) {
