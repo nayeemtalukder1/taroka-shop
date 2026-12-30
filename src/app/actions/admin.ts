@@ -8,9 +8,9 @@ import { artNames } from "@/components/device-art";
 import { requireAdmin } from "@/lib/auth";
 import { toLatinDigits } from "@/lib/i18n";
 import { getT } from "@/lib/lang";
-import { changeStatus, recordRefund, type OrderStatus } from "@/lib/orders";
+import { changeStatus, recordRefund, settleManual, type OrderStatus } from "@/lib/orders";
 import { hashPassword, verifyPassword } from "@/lib/password";
-import { safePath } from "@/lib/validate";
+import { phone as mobile, safePath } from "@/lib/validate";
 import type { FormState } from "./shop";
 
 const text = (max: number) => z.string().trim().max(max);
@@ -80,9 +80,14 @@ export async function moveOrder(_: FormState, form: FormData): Promise<FormState
     refresh();
     return ok ? { ok: t("ফেরত হিসেবে লেখা হয়েছে", "Recorded as refunded") } : { error: t("এই অর্ডারে ফেরত লেখা যায় না।", "This order cannot be marked refunded.") };
   }
+  if (to === "received" || to === "rejected") {
+    const ok = await settleManual(id, to === "received", String(form.get("trxId") ?? ""), admin.name);
+    refresh();
+    return ok ? { ok: to === "received" ? t("পেমেন্ট নিশ্চিত হয়েছে", "Payment confirmed") : t("কাস্টমারকে আবার আইডি দিতে বলা হবে", "The customer will be asked again") } : { error: t("আইডি বা অর্ডার বদলে গেছে। পেজ আবার লোড করে মিলিয়ে নিন।", "The ID or the order has changed. Reload the page and check again.") };
+  }
   const r = await changeStatus(id, to as OrderStatus, admin.name);
   refresh();
-  return r === "ok" ? { ok: t("অর্ডার আপডেট হয়েছে", "Order updated") } : { error: r === "unpaid" ? t("অনলাইন পেমেন্ট এখনও আসেনি।", "The online payment has not arrived yet.") : t("অর্ডারের অবস্থা আগেই বদলে গেছে। পেজ আবার লোড করুন।", "The order has already moved on. Reload the page.") };
+  return r === "ok" ? { ok: t("অর্ডার আপডেট হয়েছে", "Order updated") } : { error: r === "unpaid" ? t("পেমেন্ট এখনও আসেনি।", "The payment has not arrived yet.") : t("অর্ডারের অবস্থা আগেই বদলে গেছে। পেজ আবার লোড করুন।", "The order has already moved on. Reload the page.") };
 }
 
 const n = (f: FormData, k: string) => { const s = toLatinDigits(String(f.get(k) ?? "")).replace(/[,\s]/g, ""); return s === "" ? null : Number(s); };
@@ -147,9 +152,10 @@ export async function saveSettings(_: FormState, f: FormData): Promise<FormState
   const r = z.object({
     nameEn: text(40).min(1), nameBn: text(40).min(1), phone: z.string().regex(/^[+\d\s-]{0,20}$/), whatsapp: z.string().regex(/^[+\d\s-]{0,20}$/), email: z.union([z.literal(""), z.email()]),
     addressEn: text(200), addressBn: text(200), shipDhaka: taka, shipOutside: taka, freeShippingOver: taka,
+    manualPay: z.enum(["demo", "on", "off"]), bkash: z.union([z.literal(""), mobile]), nagad: z.union([z.literal(""), mobile]),
     emi: z.array(z.object({ months: z.number().int().min(1).max(60), feePercent: z.number().min(0).max(100) })).max(8),
   }).safeParse({
-    ...Object.fromEntries(["nameEn", "nameBn", "email", "addressEn", "addressBn"].map((k) => [k, str(f, k)])), phone: toLatinDigits(str(f, "phone")), whatsapp: toLatinDigits(str(f, "whatsapp")),
+    ...Object.fromEntries(["nameEn", "nameBn", "email", "addressEn", "addressBn", "manualPay", "bkash", "nagad"].map((k) => [k, str(f, k)])), phone: toLatinDigits(str(f, "phone")), whatsapp: toLatinDigits(str(f, "whatsapp")),
     shipDhaka: n(f, "shipDhaka"), shipOutside: n(f, "shipOutside"), freeShippingOver: n(f, "freeShippingOver") ?? 0,
     emi: toLatinDigits(str(f, "emi")).split(",").map((s) => s.trim()).filter(Boolean).map((s) => { const [m, p] = s.split(":"); return { months: Number(m), feePercent: Number(p ?? 0) }; }),
   });

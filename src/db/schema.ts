@@ -12,7 +12,7 @@ export const roleEnum = pgEnum("role", ["customer", "viewer", "admin"]);
 export const productStatusEnum = pgEnum("product_status", ["draft", "active", "archived"]);
 export const conditionEnum = pgEnum("condition", ["new", "used"]);
 export const orderStatusEnum = pgEnum("order_status", ["pending", "confirmed", "shipped", "delivered", "cancelled"]);
-export const payMethodEnum = pgEnum("pay_method", ["cod", "sslcommerz"]);
+export const payMethodEnum = pgEnum("pay_method", ["cod", "sslcommerz", "bkash", "nagad"]);
 export const payStatusEnum = pgEnum("pay_status", ["unpaid", "paid", "failed", "refunded"]);
 export const couponTypeEnum = pgEnum("coupon_type", ["percent", "fixed"]);
 export const reviewStatusEnum = pgEnum("review_status", ["pending", "approved", "rejected"]);
@@ -120,8 +120,13 @@ export const orders = pgTable("orders", {
   couponCode: text("coupon_code"),
   tranId: text("tran_id").notNull().unique(),
   valId: text("val_id"),
+  // Typed by the customer after a bKash or Nagad Send Money; the shop checks it by hand.
+  payer: text("payer"),
+  trxId: text("trx_id"),
   createdAt: created(),
-}, (t) => [index("orders_created_idx").on(t.createdAt), index("orders_user_idx").on(t.userId), index("orders_status_idx").on(t.status)]);
+}, (t) => [index("orders_created_idx").on(t.createdAt), index("orders_user_idx").on(t.userId), index("orders_status_idx").on(t.status),
+  // One transaction pays for one order. Rejected and abandoned claims do not block the real payer.
+  uniqueIndex("orders_trx_once").on(t.payMethod, t.trxId).where(sql`${t.payStatus} in ('paid', 'refunded') or (${t.payStatus} = 'unpaid' and ${t.status} <> 'cancelled')`)]);
 
 export const orderItems = pgTable("order_items", {
   id: serial("id").primaryKey(),

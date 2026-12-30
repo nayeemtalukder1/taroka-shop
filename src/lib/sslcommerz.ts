@@ -14,8 +14,8 @@ export async function paymentPage(o: typeof orders.$inferSelect): Promise<string
     store_id: process.env.SSLCZ_STORE_ID!, store_passwd: process.env.SSLCZ_STORE_PASSWORD!,
     total_amount: o.total.toFixed(2), currency: "BDT", tran_id: o.tranId,
     success_url: `${back}/success`, fail_url: `${back}/fail`, cancel_url: `${back}/cancel`, ipn_url: `${back}/ipn`,
-    cus_name: o.name, cus_email: o.email ?? "customer@example.com", cus_add1: o.address, cus_city: o.district,
-    cus_country: "Bangladesh", cus_phone: o.phone, shipping_method: "NO",
+    cus_name: o.name.slice(0, 50), cus_email: o.email ?? "customer@example.com", cus_add1: o.address.slice(0, 50), cus_city: o.district,
+    cus_postcode: "1000", cus_country: "Bangladesh", cus_phone: o.phone, shipping_method: "NO",
     product_name: `Order ${o.number}`, product_category: "Electronics", product_profile: "general",
   });
   try {

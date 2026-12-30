@@ -24,4 +24,5 @@ export const payStatusLabel: Record<string, [string, string]> = {
 };
 export const payMethodLabel: Record<string, [string, string]> = {
   cod: ["ক্যাশ অন ডেলিভারি", "Cash on delivery"], sslcommerz: ["অনলাইন পেমেন্ট", "Online payment"],
+  bkash: ["বিকাশ", "bKash"], nagad: ["নগদ", "Nagad"],
 };

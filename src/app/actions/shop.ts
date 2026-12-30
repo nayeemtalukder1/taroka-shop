@@ -8,7 +8,8 @@ import { allow, clientIp, cookieOptions, getUser } from "@/lib/auth";
 import { hasBought } from "@/lib/catalog";
 import { withPhotos } from "@/lib/demo-photos";
 import { getT } from "@/lib/lang";
-import { createOrder, failPayment, OrderError, releaseAbandoned } from "@/lib/orders";
+import { isManual, payNumber } from "@/lib/manual-pay";
+import { createOrder, failPayment, OrderError, releaseAbandoned, submitTrx } from "@/lib/orders";
 import { couponDiscount, shippingFee, type CouponProblem } from "@/lib/pricing";
 import { getSettings } from "@/lib/settings";
 import { onlinePaymentReady, paymentPage } from "@/lib/sslcommerz";
@@ -59,6 +60,7 @@ export async function placeOrder(_: FormState, form: FormData): Promise<FormStat
   if (!cartLines.success) return { error: t("কার্ট পড়া যায়নি। পেজটি আবার লোড করুন।", "The cart could not be read. Reload the page.") };
   if (!(await allow(`order:${await clientIp()}`, 15, 60))) return { error: t("অল্প সময়ে অনেক অর্ডার হয়েছে। এক ঘণ্টা পরে চেষ্টা করুন।", "Too many orders in a short time. Try again in an hour.") };
   if (parsed.data.payMethod === "sslcommerz" && !onlinePaymentReady()) return { error: t("অনলাইন পেমেন্ট এখন বন্ধ। ক্যাশ অন ডেলিভারি বেছে নিন।", "Online payment is off right now. Choose cash on delivery.") };
+  if (isManual(parsed.data.payMethod) && !payNumber(parsed.data.payMethod, await getSettings())) return { error: t("এই পেমেন্ট এখন বন্ধ। অন্যটি বেছে নিন।", "This payment method is off right now. Choose another.") };
 
   await releaseAbandoned();
   let order;
@@ -85,6 +87,19 @@ export async function placeOrder(_: FormState, form: FormData): Promise<FormStat
     return { go: url };
   }
   return { go: `/orders/${order.number}?new=1` };
+}
+
+export async function sendTrx(_: FormState, form: FormData): Promise<FormState> {
+  const { t } = await getT();
+  if (!(await allow(`trx:${await clientIp()}`, 15, 15))) return { error: t("অনেকবার চেষ্টা হয়েছে। ১৫ মিনিট পরে আবার দিন।", "Too many tries. Try again in 15 minutes.") };
+  const [[o], user, jar] = await Promise.all([db.select().from(orders).where(eq(orders.number, String(form.get("number") ?? ""))), getUser(), cookies()]);
+  if (!o || !((user && o.userId === user.id) || jar.get("order_key")?.value === o.tranId)) return { error: t("অর্ডারটি পাওয়া যায়নি। অর্ডার ট্র্যাক পেজ থেকে আবার খুলুন।", "Order not found. Open it again from the tracking page.") };
+  const parsed = v.trx.safeParse({ payer: String(form.get("payer") ?? ""), trxId: String(form.get("trxId") ?? "") });
+  if (!parsed.success) return { error: t("মোবাইল নম্বর আর ট্রানজেকশন আইডি মিলিয়ে দেখুন।", "Check the mobile number and the transaction ID."), fields: parsed.error.issues.map((i) => String(i.path[0])) };
+  const r = await submitTrx(o.id, parsed.data.payer, parsed.data.trxId);
+  if (r === "used") return { error: t("এই আইডি অন্য অর্ডারে দেওয়া হয়েছে। মেসেজ দেখে মিলিয়ে নিন।", "That ID was used on another order. Check your message."), fields: ["trxId"] };
+  revalidatePath(`/orders/${o.number}`);
+  return r === "ok" ? { ok: t("আইডি পেয়েছি", "We have the ID") } : { error: t("এই অর্ডারে আর আইডি দেওয়া যায় না।", "This order no longer takes an ID.") };
 }
 
 export async function trackOrder(_: FormState, form: FormData): Promise<FormState> {

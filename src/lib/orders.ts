@@ -1,13 +1,14 @@
 import { randomBytes, randomInt } from "node:crypto";
-import { and, asc, eq, gte, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { coupons, db, orderEvents, orderItems, orders, products, variants, type Tx } from "@/db";
+import { isManual, manualMethods, PAY_WITHIN, type ManualMethod } from "./manual-pay";
 import { couponDiscount, shippingFee, type CouponProblem } from "./pricing";
 import { getSettings } from "./settings";
 
 export type CartLine = { variantId: number; qty: number };
 export type OrderInput = {
   name: string; phone: string; email?: string | null; address: string; district: string; note?: string | null;
-  payMethod: "cod" | "sslcommerz"; coupon?: string | null; userId?: string | null; lines: CartLine[];
+  payMethod: "cod" | "sslcommerz" | ManualMethod; coupon?: string | null; userId?: string | null; lines: CartLine[];
 };
 export class OrderError extends Error {
   constructor(public code: "empty" | "unavailable" | "stock" | CouponProblem, public item?: string) { super(code); }
@@ -88,7 +89,7 @@ export async function changeStatus(id: number, to: OrderStatus, actor: string): 
     const [order] = await tx.select().from(orders).where(eq(orders.id, id)).for("update");
     if (!order || !(nextStatuses[order.status] as readonly string[]).includes(to)) return "blocked";
     if (to === "cancelled") { await cancelLocked(tx, order, actor); return "ok"; }
-    if (order.payMethod === "sslcommerz" && order.payStatus !== "paid") return "unpaid";
+    if (order.payMethod !== "cod" && order.payStatus !== "paid") return "unpaid";
     const collected = to === "delivered" && order.payMethod === "cod";
     await tx.update(orders).set({ status: to, ...(collected ? { payStatus: "paid" as const } : {}) }).where(eq(orders.id, id));
     await tx.insert(orderEvents).values({ orderId: id, message: to, actor });
@@ -120,17 +121,45 @@ export async function markPaid(tranId: string, valId: string) {
 export async function failPayment(tranId: string) {
   return db.transaction(async (tx) => {
     const [order] = await tx.select().from(orders).where(eq(orders.tranId, tranId)).for("update");
-    if (order && order.payMethod === "sslcommerz" && order.status === "pending" && order.payStatus === "unpaid")
+    if (order && order.payMethod !== "cod" && !order.trxId && order.status === "pending" && order.payStatus === "unpaid")
       await cancelLocked(tx, order, "system", "failed");
     return order ?? null;
   });
 }
 
+/** Saves the transaction ID a customer typed. It proves nothing until the shop has matched it. */
+export async function submitTrx(id: number, payer: string, trxId: string): Promise<"ok" | "closed" | "used"> {
+  try {
+    return await db.transaction(async (tx) => {
+      const [o] = await tx.select().from(orders).where(eq(orders.id, id)).for("update");
+      if (!o || !isManual(o.payMethod) || o.status !== "pending" || !(o.payStatus === "unpaid" || o.payStatus === "failed")) return "closed";
+      await tx.update(orders).set({ payer, trxId, payStatus: "unpaid" }).where(eq(orders.id, id));
+      await tx.insert(orderEvents).values({ orderId: id, message: "trx_sent", actor: "customer" });
+      return "ok";
+    });
+  } catch (e) {
+    for (let x = e as { code?: string; cause?: unknown } | undefined; x; x = x.cause as typeof x) if (x.code === "23505") return "used";
+    throw e;
+  }
+}
+
+/** The shop looked in its own bKash or Nagad account: the money is there, or it is not. `trxId` is the one the admin was looking at. */
+export async function settleManual(id: number, arrived: boolean, trxId: string, actor: string) {
+  return db.transaction(async (tx) => {
+    const [o] = await tx.select().from(orders).where(eq(orders.id, id)).for("update");
+    if (!o || !isManual(o.payMethod) || !o.trxId || o.trxId !== trxId || o.status !== "pending" || o.payStatus !== "unpaid") return false;
+    await tx.update(orders).set(arrived ? { payStatus: "paid", status: "confirmed" } : { payStatus: "failed" }).where(eq(orders.id, id));
+    await tx.insert(orderEvents).values({ orderId: id, message: arrived ? "paid" : "trx_rejected", actor });
+    return true;
+  });
+}
+
 /** Returns stock held by online orders whose payment was abandoned. */
 export async function releaseAbandoned(hours = 2) {
+  const before = (h: number) => lt(orders.createdAt, new Date(Date.now() - h * 3600_000));
   const stale = await db.select({ tranId: orders.tranId }).from(orders).where(and(
-    eq(orders.payMethod, "sslcommerz"), eq(orders.status, "pending"), eq(orders.payStatus, "unpaid"),
-    lt(orders.createdAt, new Date(Date.now() - hours * 3600_000)))).limit(50);
+    eq(orders.status, "pending"), eq(orders.payStatus, "unpaid"), isNull(orders.trxId),
+    or(and(eq(orders.payMethod, "sslcommerz"), before(hours)), and(inArray(orders.payMethod, [...manualMethods]), before(PAY_WITHIN))))).limit(50);
   for (const o of stale) await failPayment(o.tranId);
   return stale.length;
 }

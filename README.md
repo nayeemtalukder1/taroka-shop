@@ -10,7 +10,7 @@ Products without an uploaded photo show a sample picture (`public/samples`) or a
 
 ## What it does
 
-**Shoppers** can search and filter products, pick a model and colour, see monthly instalments, use coupons, order as a guest or with an account, pay cash on delivery or through SSLCommerz, track an order, and review what they received.
+**Shoppers** can search and filter products, pick a model and colour, see monthly instalments, use coupons, order as a guest or with an account, pay cash on delivery, by bKash or Nagad Send Money, or through SSLCommerz, track an order, and review what they received.
 
 **The shop** manages products, photos, variants, stock, orders, refunds, categories, coupons, banners, reviews and settings, and sees sales for the last 30 days. Orders export to CSV.
 
@@ -39,6 +39,10 @@ Log in at `/admin/login` with `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 On another host, run `npm run db:migrate` and `npm run db:seed` once, and set `SITE_URL` to the real `https://` address: login cookies, uploads and payment callbacks depend on it. On Vercel it is detected; set it when you use your own domain.
 
 Run the site behind a proxy that sets `X-Real-IP` or `X-Forwarded-For` itself (Vercel does). Login and order limits count by that address.
+
+## bKash and Nagad
+
+Under **Settings** the admin picks a mode. *Demo* (the default) shows the whole flow with a sample number, *On* shows your own numbers, *Off* hides both. The customer orders first, sends the money, then types the transaction ID on the order page. Someone at the shop checks it in the bKash or Nagad account and presses "Money received"; nothing is marked paid before that. Orders with no ID after 24 hours release their stock.
 
 ## Online payment
 

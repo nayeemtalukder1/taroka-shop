@@ -12,9 +12,10 @@ export const checkout = z.object({
   address: z.string().trim().min(5).max(400),
   district: z.string().refine((d) => districts.some(([en]) => en === d)),
   note: z.string().trim().max(500),
-  payMethod: z.enum(["cod", "sslcommerz"]),
+  payMethod: z.enum(["cod", "sslcommerz", "bkash", "nagad"]),
   coupon: z.string().trim().max(40),
 });
+export const trx = z.object({ payer: phone, trxId: z.string().transform((s) => toLatinDigits(s).replace(/\s/g, "").toUpperCase()).pipe(z.string().regex(/^[A-Z0-9]{8,12}$/)) });
 /** Only paths on this site, so a crafted login link cannot send people elsewhere. */
 export const safePath = (v: unknown, fallback: string) =>
   typeof v === "string" && /^\/(?![/\\])[\w\-/?=&%.]*$/.test(v) ? v : fallback;
