@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ViewTransition } from "react";
 import type { Card } from "@/lib/catalog";
-import { isDemoPhoto, sized } from "@/lib/demo-photos";
+import { isDemoPhoto, isStudioShot, sized } from "@/lib/demo-photos";
 import { money, num, translator, type Lang } from "@/lib/i18n";
 import { DeviceArt } from "./device-art";
 
@@ -11,7 +11,7 @@ export function ProductPhoto({ images, art, color, alt, width = 640, eager, clas
   if (!src) return <DeviceArt art={art} color={color} className={`p-[8%] ${className}`} />;
   // Uploaded photos are already size-limited and cached forever by /media; demo photos are sized by their own server.
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={/w=160/.test(src) ? src : sized(src, width)} alt={alt} loading={eager ? "eager" : "lazy"} className={`${isDemoPhoto(src) ? "object-cover" : "object-contain p-[5%]"} ${className}`} />;
+  return <img src={/w=160/.test(src) ? src : sized(src, width)} alt={alt} loading={eager ? "eager" : "lazy"} className={`${isDemoPhoto(src) ? "object-cover" : isStudioShot(src) ? "object-contain mix-blend-multiply" : "object-contain p-[5%]"} ${className}`} />;
 }
 
 export function ProductCard({ p, lang, big, morph }: { p: Card; lang: Lang; big?: boolean; morph?: boolean }) {

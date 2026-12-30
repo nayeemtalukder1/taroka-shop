@@ -14,8 +14,8 @@ export function Showcase({ items, lang }: { items: ShowItem[]; lang: Lang }) {
   const t = translator(lang), [at, setAt] = useState(0), [added, setAdded] = useState(false);
   const p = items[at], v = p.variant, photos = (i: ShowItem) => (i.image ? [i.image] : []);
   return <MotionConfig reducedMotion="user"><section aria-label={t("বাছাই করা গ্যাজেট", "Featured gadgets")} className="relative bg-mist md:min-h-[36rem]">
-    <div className="relative aspect-[6/5] overflow-hidden bg-line md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[54%]">
-      <AnimatePresence initial={false}><motion.div key={p.id} className="absolute inset-0" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}><ProductPhoto images={photos(p)} art={p.art} color={p.color} alt={p.name} width={1200} eager={at === 0} className="h-full w-full" /></motion.div></AnimatePresence>
+    <div className="relative aspect-[6/5] overflow-hidden bg-[#e3ecf7] md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[54%]">
+      <AnimatePresence initial={false}><motion.div key={p.id} className="absolute inset-0 bg-[#e3ecf7]" initial={{ opacity: 0, scale: 1.05 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}><ProductPhoto images={photos(p)} art={p.art} color={p.color} alt={p.name} width={1200} eager={at === 0} className="h-full w-full" /></motion.div></AnimatePresence>
     </div>
     <div className="wrap"><div className="flex flex-col justify-center py-8 md:min-h-[36rem] md:w-[44%] md:py-12 md:pr-10">
       <div aria-live="polite" className="md:min-h-[21rem]">

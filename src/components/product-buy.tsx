@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState, ViewTransition } from "react";
-import { isDemoPhoto } from "@/lib/demo-photos";
+import { colourShot, isDemoPhoto, isStudioShot } from "@/lib/demo-photos";
 import { money, num, translator, type Lang } from "@/lib/i18n";
 import { emiMonthly } from "@/lib/pricing";
 import { cart } from "./cart-store";
@@ -14,7 +14,7 @@ export function ProductBuy({ id, variants, images, art, emi, lang, children }: {
   const [v, setV] = useState(variants.find((x) => x.stock > 0) ?? variants[0]);
   const [shot, setShot] = useState(0);
   const [added, setAdded] = useState(false);
-  const pick = (next: V) => { setV(next); setAdded(false); };
+  const pick = (next: V) => { const i = colourShot(images, next.colorName); setV(next); setAdded(false); if (i >= 0) setShot(i); };
   const options = [...new Set(variants.map((x) => x.option))].filter(Boolean);
   const colors = [...new Map(variants.map((x) => [x.colorName, x.colorHex]))].filter(([n]) => n);
   const find = (o: string, c: string) => variants.find((x) => x.option === o && x.colorName === c);
@@ -24,7 +24,7 @@ export function ProductBuy({ id, variants, images, art, emi, lang, children }: {
         <div className="relative aspect-[6/5] overflow-hidden rounded-lg bg-mist"><ViewTransition name={`product-${id}`} share="product" default="none"><div className={`absolute inset-0 ${images[shot] && isDemoPhoto(images[shot]) ? "" : "p-6"}`}>
           {images.length
             // eslint-disable-next-line @next/next/no-img-element
-            ? <img src={images[shot]} alt="" className={`h-full w-full ${isDemoPhoto(images[shot]) ? "object-cover" : "object-contain"}`} />
+            ? <img src={images[shot]} alt="" className={`h-full w-full ${isDemoPhoto(images[shot]) ? "object-cover" : isStudioShot(images[shot]) ? "object-contain mix-blend-multiply" : "object-contain"}`} />
             : <DeviceArt art={art} color={v.colorHex} className="h-full w-full" />}
         </div></ViewTransition></div>
         {images.length > 1 && <div className="mt-3 flex gap-2 overflow-x-auto p-1">{images.map((src, i) => (

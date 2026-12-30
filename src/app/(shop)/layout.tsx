@@ -43,7 +43,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <li><Link className="hover:text-accent" href="/contact">{t("যোগাযোগ", "Contact")}</Link></li>
             <li><Link className="hover:text-accent" href="/policies">{t("ডেলিভারি, ফেরত ও ওয়ারেন্টি", "Delivery, returns and warranty")}</Link></li>
           </ul>
-          <p className="text-white/80">{t("এটি একটি ডেমো দোকান। পণ্য ও ব্র্যান্ডগুলো কাল্পনিক, কোনো অর্ডার পাঠানো হয় না। নমুনা ছবি Unsplash থেকে নেওয়া।", "This is a demo shop. Its products and brands are invented, and no order is shipped. Sample photos are from Unsplash.")}</p>
+          <p className="text-white/80">{t("এটি একটি ডেমো দোকান। পণ্য ও ব্র্যান্ডগুলো কাল্পনিক, কোনো অর্ডার পাঠানো হয় না। ছবিগুলোও নমুনা।", "This is a demo shop. Its products and brands are invented, and no order is shipped. The photos are samples too.")}</p>
         </div>
       </footer>
       {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="fixed bottom-4 right-4 z-20 rounded-full bg-pata px-5 py-3 font-semibold text-white shadow-lg">WhatsApp</a>}
