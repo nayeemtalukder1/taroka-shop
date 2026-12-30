@@ -2,7 +2,7 @@
 import { Area, AreaChart, ChartTooltip, Grid, XAxis } from "@bklit/ui";
 import { useMemo, useState } from "react";
 import { money, num, translator, type Lang } from "@/lib/i18n";
-import { RollingNumber } from "./rolling-number";
+import { RollingNumber } from "../rolling-number";
 
 export type SalesDay = { key: string; label: string; total: number; orders: number };
 const PERIODS = [7, 30, 90];

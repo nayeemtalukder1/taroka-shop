@@ -42,7 +42,7 @@ export default async function ProductPage({ params }: Props) {
     <div className="wrap pt-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }} />
       <nav aria-label={t("অবস্থান", "Breadcrumb")} className="mb-5 text-soft"><Link className="link" href="/products">{t("সব পণ্য", "All products")}</Link> / <Link className="link" href={`/products?category=${c.slug}`}>{t(c.nameBn, c.nameEn)}</Link></nav>
-      <ProductBuy lang={lang} art={c.art} images={p.images} emi={s.emi} variants={vs.map(({ id, option, colorName, colorHex, price, compareAt, stock }) => ({ id, option, colorName, colorHex, price, compareAt, stock }))}>
+      <ProductBuy key={p.id} id={p.id} lang={lang} art={c.art} images={p.images} emi={s.emi} variants={vs.map(({ id, option, colorName, colorHex, price, compareAt, stock }) => ({ id, option, colorName, colorHex, price, compareAt, stock }))}>
         <h1 className="sign text-4xl md:text-5xl">{p.name}</h1>
         {p.condition === "used" && <p className="mt-2 inline-block rounded bg-ink px-2.5 font-semibold text-white">{t("ব্যবহৃত", "Used")}</p>}
         <p className="mt-2 text-lg text-soft">{t(p.summaryBn, p.summaryEn)}</p>
@@ -54,14 +54,14 @@ export default async function ProductPage({ params }: Props) {
           <dl>{p.specs.map((x) => <div key={x.en} className="grid grid-cols-[9rem_1fr] gap-4 border-b border-line py-2.5"><dt className="text-soft">{t(x.bn || x.en, x.en)}</dt><dd className="font-medium">{x.value}</dd></div>)}</dl>
           {long && <p className="mt-5 max-w-prose whitespace-pre-line">{long}</p>}
         </section>
-        <section id="reviews">
+        <section id="reviews" className="scroll-mt-32">
           <h2 className="mb-3 text-2xl font-bold">{t("রিভিউ", "Reviews")}</h2>
           {list.length ? <ul className="space-y-5">{list.map((r) => <li key={r.id} className="border-b border-line pb-4"><p className="font-semibold">{r.name} <span className="font-normal text-soft">{t(`৫ এ ${num(r.rating, lang)}`, `${r.rating} out of 5`)}, {day(r.createdAt, lang)}</span></p><p className="break-words">{r.body}</p></li>)}</ul>
             : <p className="text-soft">{t("এখনও কেউ রিভিউ দেননি। পণ্যটি হাতে পেলে অ্যাকাউন্ট থেকে রিভিউ দিতে পারবেন।", "No reviews yet. Once your order is delivered, you can review it from your account.")}</p>}
           {canReview && <ReviewForm productId={p.id} lang={lang} />}
         </section>
       </div>
-      {related.items.length > 0 && <section className="pt-16"><h2 className="sign mb-6 text-3xl">{t("একই ধরনের আরও", "More like this")}</h2><ProductGrid items={related.items} lang={lang} /></section>}
+      {related.items.length > 0 && <section className="pt-16"><h2 className="sign mb-6 text-3xl">{t("একই ধরনের আরও", "More like this")}</h2><ProductGrid items={related.items} lang={lang} morph /></section>}
     </div>
   );
 }

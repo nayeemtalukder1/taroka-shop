@@ -42,7 +42,7 @@ export default async function Products({ searchParams }: { searchParams: Search 
         <details className="rounded-lg border border-line p-4 lg:hidden"><summary className="font-semibold">{t("ফিল্টার ও সাজানো", "Filter and sort")}</summary><div className="pt-4">{filters}</div></details>
         <aside className="hidden lg:block">{filters}</aside>
         <div>
-          {items.length ? <div className="[&>div]:lg:grid-cols-3"><ProductGrid items={items} lang={lang} /></div>
+          {items.length ? <div className="[&>div]:lg:grid-cols-3"><ProductGrid key={pageHref(f.page!)} items={items} lang={lang} morph /></div>
             : <div className="rounded-lg bg-mist p-10 text-center"><p className="text-xl font-semibold">{t("এই ফিল্টারে কোনো পণ্য নেই", "Nothing matches these filters")}</p><p className="mt-1">{t("দামের সীমা বাড়ান বা ফিল্টার মুছে দেখুন।", "Widen the price range or clear the filters.")}</p></div>}
           {pages > 1 && <nav aria-label={t("পেজ", "Pages")} className="mt-12 flex items-center justify-center gap-4">
             {f.page! > 1 && <Link className="btn btn-quiet" href={pageHref(f.page! - 1)}>{t("আগের পেজ", "Previous")}</Link>}

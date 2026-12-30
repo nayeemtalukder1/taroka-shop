@@ -4,7 +4,7 @@ A gadget store in Bangla and English, with its own admin panel. Built as a portf
 
 **Stack:** Next.js 16, TypeScript, Tailwind CSS 4, PostgreSQL, Drizzle ORM
 
-Admin panel animation: [Bklit UI](https://bklit.com) (charts, a beta release pinned to an exact version), [Motion](https://motion.dev) (menu and page changes), [Anime.js](https://animejs.com) (icons and bars), and parts adapted from [KokonutUI](https://kokonutui.com) (rolling numbers, period switch).
+Animation: [Bklit UI](https://bklit.com) (charts, a beta release pinned to an exact version), [Motion](https://motion.dev) (menus, page changes and the 3D hero), [Anime.js](https://animejs.com) (icons, bars, and the day and night hero), and parts adapted from [KokonutUI](https://kokonutui.com) (rolling numbers, period switch).
 
 ## What it does
 

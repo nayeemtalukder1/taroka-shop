@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { setLang } from "@/app/actions/shop";
 import { CartLink } from "@/components/cart-link";
+import { ShopNav } from "@/components/shop/shop-nav";
 import { getUser } from "@/lib/auth";
 import { listCategories } from "@/lib/catalog";
 import { getT } from "@/lib/lang";
@@ -12,7 +13,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("মূল অংশে যান", "Skip to content")}</a>
-      <header className="border-b border-line bg-white">
+      <header className="border-b border-line bg-white md:sticky md:top-0 md:z-30">
         <div className="wrap flex flex-wrap items-center gap-x-5 gap-y-3 py-3">
           <Link href="/" className="sign text-3xl leading-none text-rani">{t(s.nameBn, s.nameEn)}</Link>
           <form action="/products" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto md:flex-1">
@@ -25,13 +26,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <CartLink lang={lang} />
           </div>
         </div>
-        <nav aria-label={t("ক্যাটাগরি", "Categories")} className="wrap overflow-x-auto">
-          <ul className="flex gap-6 whitespace-nowrap font-medium">
-            {cats.map((c) => <li key={c.id}><Link className="block py-2.5 hover:text-rani" href={`/products?category=${c.slug}`}>{t(c.nameBn, c.nameEn)}</Link></li>)}
-            <li><Link className="block py-2.5 hover:text-rani" href="/products?condition=used">{t("ব্যবহৃত", "Used")}</Link></li>
-            <li><Link className="block py-2.5 hover:text-rani" href="/products?offer=1">{t("অফার", "Offers")}</Link></li>
-          </ul>
-        </nav>
+        <ShopNav label={t("ক্যাটাগরি", "Categories")} items={[...cats.map((c): [string, string] => [`/products?category=${c.slug}`, t(c.nameBn, c.nameEn)]), ["/products?condition=used", t("ব্যবহৃত", "Used")], ["/products?offer=1", t("অফার", "Offers")]]} />
       </header>
       <main id="main" className="flex-1">{children}</main>
       <footer className="mt-20 bg-ink text-white">

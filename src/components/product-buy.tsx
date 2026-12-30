@@ -1,16 +1,20 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState, ViewTransition } from "react";
 import { money, num, translator, type Lang } from "@/lib/i18n";
 import { emiMonthly } from "@/lib/pricing";
 import { cart } from "./cart-store";
 import { DeviceArt } from "./device-art";
+import { tintOf } from "./product-card";
+import { RollingNumber } from "./rolling-number";
+import { flyToCart } from "./shop/fly-to-cart";
 
 type V = { id: number; option: string; colorName: string; colorHex: string; price: number; compareAt: number | null; stock: number };
-export function ProductBuy({ variants, images, art, emi, lang, children }: { variants: V[]; images: string[]; art: string; emi: { months: number; feePercent: number }[]; lang: Lang; children: React.ReactNode }) {
+export function ProductBuy({ id, variants, images, art, emi, lang, children }: { id: number; variants: V[]; images: string[]; art: string; emi: { months: number; feePercent: number }[]; lang: Lang; children: React.ReactNode }) {
   const t = translator(lang);
   const [v, setV] = useState(variants.find((x) => x.stock > 0) ?? variants[0]);
   const [shot, setShot] = useState(0);
+  const stage = useRef<HTMLDivElement>(null);
   const [added, setAdded] = useState(false);
   const pick = (next: V) => { setV(next); setAdded(false); };
   const options = [...new Set(variants.map((x) => x.option))].filter(Boolean);
@@ -19,12 +23,12 @@ export function ProductBuy({ variants, images, art, emi, lang, children }: { var
   return (
     <div className="grid gap-8 md:grid-cols-2 lg:gap-14">
       <div>
-        <div className="grid aspect-[6/5] place-items-center overflow-hidden rounded-lg bg-mist p-6">
+        <div className="wake relative aspect-[6/5] overflow-hidden rounded-lg transition-colors duration-300" style={{ background: tintOf(v.colorHex) }}><ViewTransition name={`product-${id}`} share="product" default="none"><div ref={stage} className="device-tint absolute inset-0 p-6">
           {images.length
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={images[shot]} alt="" className="h-full w-full object-contain" />
             : <DeviceArt art={art} color={v.colorHex} className="h-full w-full" />}
-        </div>
+        </div></ViewTransition></div>
         {images.length > 1 && <div className="mt-3 flex gap-2 overflow-x-auto p-1">{images.map((src, i) => (
           <button key={src} type="button" onClick={() => setShot(i)} aria-label={t(`ছবি ${num(i + 1, lang)}`, `Photo ${i + 1}`)} aria-pressed={i === shot} className={`size-16 shrink-0 rounded border-2 p-1 ${i === shot ? "border-rani" : "border-line"}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -33,7 +37,7 @@ export function ProductBuy({ variants, images, art, emi, lang, children }: { var
       </div>
       <div>
         {children}
-        <p className="mt-5 flex flex-wrap items-baseline gap-3" aria-live="polite"><span className="price text-4xl">{money(v.price, lang)}</span>{v.compareAt && v.compareAt > v.price && <s className="price text-xl font-normal text-soft">{money(v.compareAt, lang)}</s>}</p>
+        <p className="mt-5 flex flex-wrap items-baseline gap-3" aria-live="polite"><span className="price text-4xl"><RollingNumber value={money(v.price, lang)} /></span>{v.compareAt && v.compareAt > v.price && <s className="price text-xl font-normal text-soft">{money(v.compareAt, lang)}</s>}</p>
         {options.length > 0 && <fieldset className="mt-5"><legend className="label">{t("মডেল", "Model")}</legend><div className="flex flex-wrap gap-2">{options.map((o) => (
           <label key={o} className="cursor-pointer rounded-md border-[1.5px] border-[#8d849b] px-4 py-2 font-medium has-checked:border-ink has-checked:bg-ink has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-gada">
             <input type="radio" name="option" className="sr-only" checked={v.option === o} onChange={() => pick(find(o, v.colorName) ?? variants.find((x) => x.option === o)!)} />{o}</label>))}</div></fieldset>}
@@ -43,7 +47,7 @@ export function ProductBuy({ variants, images, art, emi, lang, children }: { var
             <input type="radio" name="color" className="sr-only" aria-label={name} disabled={!target} checked={v.colorName === name} onChange={() => target && pick(target)} /></label>;
         })}</div></fieldset>}
         <p className={`mt-5 font-semibold ${v.stock ? "text-pata" : "text-danger"}`}>{v.stock === 0 ? t("স্টক শেষ", "Out of stock") : v.stock <= 3 ? t(`মাত্র ${num(v.stock, lang)}টি আছে`, `Only ${v.stock} left`) : t("স্টকে আছে", "In stock")}</p>
-        <button className="btn mt-3 w-full text-lg sm:w-auto sm:min-w-64" disabled={!v.stock} onClick={() => { cart.add(v.id); setAdded(true); }}>{t("কার্টে যোগ করুন", "Add to cart")}</button>
+        <button className="btn mt-3 w-full text-lg sm:w-auto sm:min-w-64" disabled={!v.stock} onClick={() => { cart.add(v.id); setAdded(true); flyToCart(stage.current?.firstElementChild); }}>{t("কার্টে যোগ করুন", "Add to cart")}</button>
         <div role="status">{added && <p className="mt-3 rounded-md bg-gada px-4 py-2.5 font-medium">{t("কার্টে যোগ হয়েছে।", "Added to cart.")} <Link href="/cart" className="link">{t("কার্ট দেখুন", "View cart")}</Link></p>}</div>
         {emi.length > 0 && <details className="mt-6 border-t border-line pt-4"><summary className="font-semibold">{t(`কিস্তিতে মাসে ${money(Math.min(...emi.map((e) => emiMonthly(v.price, e.months, e.feePercent))), lang)} থেকে`, `Instalments from ${money(Math.min(...emi.map((e) => emiMonthly(v.price, e.months, e.feePercent))), lang)} a month`)}</summary>
           <table className="tbl mt-2"><thead><tr><th>{t("মেয়াদ", "Term")}</th><th>{t("মাসে", "Monthly")}</th><th>{t("মোট", "Total")}</th></tr></thead><tbody>{emi.map((e) => { const m = emiMonthly(v.price, e.months, e.feePercent); return <tr key={e.months}><td>{t(`${num(e.months, lang)} মাস`, `${e.months} months`)}</td><td className="price">{money(m, lang)}</td><td className="price font-normal">{money(m * e.months, lang)}</td></tr>; })}</tbody></table>

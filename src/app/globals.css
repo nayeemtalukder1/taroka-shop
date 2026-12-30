@@ -42,3 +42,31 @@ button:disabled { cursor: not-allowed; opacity: .55; }
   .tbl td { padding: .7rem .75rem; border-bottom: 1px solid var(--color-line); vertical-align: middle; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Gadgets switch on when first seen or pointed at. Parts are named in device-art.tsx; lengths are its viewBox units. */
+.art-lid { transform: scaleY(var(--lid, 1)); transform-origin: 120px 146px; }
+.art-hands { transform-origin: 120px 100px; }
+.art-bolt { transform-origin: 120px 104px; }
+.art-band { transform-origin: 120px 168px; }
+@media (hover: hover) { .wake:hover { --wake: 1.2s; } }
+.wake.awake { --wake: 1.2s; }
+.wake:is(.awake, :hover) .art-sun { animation: art-sunrise var(--wake, 0s) cubic-bezier(.2, .9, .3, 1.15); }
+.wake:is(.awake, :hover) .art-lid { animation: art-open var(--wake, 0s) cubic-bezier(.2, .9, .3, 1.1); }
+.wake:is(.awake, :hover) .art-hands { animation: art-turn var(--wake, 0s) cubic-bezier(.5, 0, .2, 1); }
+.wake:is(.awake, :hover) .art-ring { animation: art-ring var(--wake, 0s) ease-out; }
+.wake:is(.awake, :hover) .art-band { animation: art-beat calc(var(--wake, 0s) / 3) ease-in-out 3; }
+.wake:is(.awake, :hover) .art-bolt { animation: art-bolt calc(var(--wake, 0s) / 3) ease-in-out 3; }
+@keyframes art-sunrise { from { transform: translateY(60px); } }
+@keyframes art-open { from { transform: scaleY(.04); } }
+@keyframes art-turn { from { transform: rotate(-360deg); } }
+@keyframes art-ring { from { stroke-dasharray: 0 200; } }
+@keyframes art-beat { 50% { transform: scale(1.05, .94); } }
+@keyframes art-bolt { 50% { transform: scale(1.35); fill: var(--color-rani); } }
+
+.btn { transition: background-color .15s, scale .15s; }
+.btn:active:not(:disabled) { scale: .96; }
+.device-tint :is(rect, path, circle) { transition: fill .35s, stroke .35s; }
+
+/* A product's picture grows from its card into its own page. */
+::view-transition-group(.product) { animation-duration: .45s; animation-timing-function: cubic-bezier(.3, .9, .3, 1); }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
