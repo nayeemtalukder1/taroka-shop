@@ -3,9 +3,10 @@ import Link from "next/link";
 import { DeviceArt } from "@/components/device-art";
 import { ProductGrid } from "@/components/product-card";
 import { HeroScene } from "@/components/shop/hero-scene";
+import { Showcase, type ShowItem } from "@/components/shop/showcase";
 import { ScrollDevice, WakeGroup } from "@/components/shop/wake";
 import { banners, db } from "@/db";
-import { listCategories, listProducts } from "@/lib/catalog";
+import { getProduct, listCategories, listProducts } from "@/lib/catalog";
 import { getT } from "@/lib/lang";
 
 const tint: Record<string, string> = { laptop: "#c9ccd4", phone: "#4c7a5d", tablet: "#d98aa0", watch: "#d9a62e", audio: "#3b4d8f", desktop: "#4c7a5d", accessory: "#c9ccd4" };
@@ -15,10 +16,18 @@ export default async function Home() {
     getT(), db.select().from(banners).where(eq(banners.active, true)).orderBy(asc(banners.sort)), listCategories(),
     listProducts({ featured: true }, 9), listProducts({ offer: true, sort: "price-asc", condition: "new" }, 4),
   ]);
-  const [main, ...rest] = signs;
+  // One gadget of each kind, picks first. A banner that links to one of the picks puts that product at the front, under the banner's headline.
+  const lead = featured.items.find((p) => signs[0]?.href === `/products/${p.slug}`);
+  const picks = [...(lead ? [lead] : []), ...featured.items].filter((p, i, all) => all.findIndex((x) => x.art === p.art) === i).slice(0, 7);
+  const show = (await Promise.all(picks.map((p) => getProduct(p.slug)))).flatMap((d, i): ShowItem[] => {
+    const v = d && ([...d.variants].sort((a, b) => a.price - b.price).find((x) => x.stock > 0) ?? d.variants[0]), p = picks[i];
+    return v ? [{ id: p.id, slug: p.slug, name: p.name, line: p === lead ? t(signs[0].titleBn, signs[0].titleEn) : t(p.summaryBn, p.summaryEn), image: p.images[0] ?? null, art: p.art, color: v.colorHex, specs: d.product.specs.slice(0, 3).map((x) => ({ name: t(x.bn || x.en, x.en), value: x.value })), variant: { id: v.id, label: [v.option, v.colorName].filter(Boolean).join(", "), price: v.price, compareAt: v.compareAt, stock: v.stock } }] : [];
+  });
+  const showing = show.length >= 3, main = showing ? undefined : signs[0], rest = showing && !lead ? signs : signs.slice(1);
   return (
     <>
       <h1 className="sr-only">{t("ল্যাপটপ, ফোন ও গ্যাজেটের দোকান", "Laptop, phone and gadget shop")}</h1>
+      {showing && <Showcase items={show} lang={lang} />}
       {main && (
         <HeroScene art={main.art} image={main.image} dayLabel={t("দিন করুন", "Make it day")} nightLabel={t("রাত করুন", "Make it night")}>
           <h2 className="sign text-[clamp(3rem,8vw,6.75rem)] !leading-[1.18] text-gada">{t(main.titleBn, main.titleEn)}</h2>
