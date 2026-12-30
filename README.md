@@ -4,6 +4,8 @@ A gadget store in Bangla and English, with its own admin panel. Built as a portf
 
 **Stack:** Next.js 16, TypeScript, Tailwind CSS 4, PostgreSQL, Drizzle ORM
 
+Admin panel animation: [Bklit UI](https://bklit.com) (charts, a beta release pinned to an exact version), [Motion](https://motion.dev) (menu and page changes), [Anime.js](https://animejs.com) (icons and bars), and parts adapted from [KokonutUI](https://kokonutui.com) (rolling numbers, period switch).
+
 ## What it does
 
 **Shoppers** can search and filter products, pick a model and colour, see monthly instalments, use coupons, order as a guest or with an account, pay cash on delivery or through SSLCommerz, track an order, and review what they received.
