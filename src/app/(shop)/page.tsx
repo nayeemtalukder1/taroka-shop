@@ -14,7 +14,7 @@ const tint: Record<string, string> = { laptop: "#c9ccd4", phone: "#4c7a5d", tabl
 export default async function Home() {
   const [{ lang, t }, signs, cats, featured, offers] = await Promise.all([
     getT(), db.select().from(banners).where(eq(banners.active, true)).orderBy(asc(banners.sort)), listCategories(),
-    listProducts({ featured: true }, 9), listProducts({ offer: true, sort: "price-asc", condition: "new" }, 4),
+    listProducts({ featured: true }, 60), listProducts({ offer: true, sort: "price-asc", condition: "new" }, 4),
   ]);
   // One gadget of each kind, picks first. A banner that links to one of the picks puts that product at the front, under the banner's headline.
   const lead = featured.items.find((p) => signs[0]?.href === `/products/${p.slug}`);
@@ -49,7 +49,7 @@ export default async function Home() {
           <h2 className="sign text-3xl">{t("বাছাই করা পণ্য", "Our picks")}</h2>
           <Link href="/products" className="link">{t("সব পণ্য দেখুন", "See all products")}</Link>
         </div>
-        <ProductGrid items={featured.items} lang={lang} lead={featured.items.length === 9} morph />
+        <ProductGrid items={featured.items.slice(0, 9)} lang={lang} lead={featured.items.length >= 9} morph />
       </section>
       {rest.map((b) => (
         <section key={b.id} className="wrap pt-16">
