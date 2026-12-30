@@ -4,6 +4,7 @@ import { logout } from "@/app/actions/account";
 import { setLang } from "@/app/actions/shop";
 import { PageMotion } from "@/components/admin/animated";
 import { AdminNav } from "@/components/admin/nav";
+import { Logo } from "@/components/logo";
 import { requirePanel } from "@/lib/auth";
 import { getT } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
@@ -14,7 +15,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const [{ lang, t }, s] = await Promise.all([getT(), getSettings()]);
   return <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_1fr]">
     <aside className="bg-ink text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto">
-      <div className="flex items-center justify-between gap-4 px-5 py-4 lg:block"><Link href="/admin" className="sign text-2xl text-gada">{t(s.nameBn, s.nameEn)}</Link><Link href="/" className="link lg:mt-1 lg:block">{t("দোকান দেখুন", "View shop")}</Link></div>
+      <div className="flex items-center justify-between gap-4 px-5 py-4 lg:block"><Link href="/admin" className="block text-gada"><Logo dark name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-9 w-auto" /></Link><Link href="/" className="link lg:mt-1 lg:block">{t("দোকান দেখুন", "View shop")}</Link></div>
       <AdminNav items={[["/admin", t("ড্যাশবোর্ড", "Dashboard")], ["/admin/orders", t("অর্ডার", "Orders")], ["/admin/products", t("পণ্য ও স্টক", "Products and stock")], ["/admin/categories", t("ক্যাটাগরি", "Categories")], ["/admin/customers", t("কাস্টমার", "Customers")], ["/admin/coupons", t("কুপন", "Coupons")], ["/admin/banners", t("ব্যানার", "Banners")], ["/admin/reviews", t("রিভিউ", "Reviews")], ["/admin/settings", t("সেটিংস", "Settings")]]} />
       <div className="flex gap-5 px-5 py-4"><form action={setLang}><input type="hidden" name="lang" value={lang === "bn" ? "en" : "bn"} /><button className="link">{lang === "bn" ? "English" : "বাংলা"}</button></form><form action={logout}><input type="hidden" name="area" value="admin" /><button className="link">{t("লগআউট", "Log out")}</button></form></div>
     </aside>

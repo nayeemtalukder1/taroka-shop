@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { demoLogin } from "@/app/actions/account";
 import { setLang } from "@/app/actions/shop";
 import { AdminLoginForm } from "@/components/auth-forms";
+import { Logo } from "@/components/logo";
 import { getUser } from "@/lib/auth";
 import { getT } from "@/lib/lang";
 import { getSettings } from "@/lib/settings";
@@ -16,7 +17,7 @@ export default async function AdminLogin() {
     <main className="grid min-h-dvh place-items-center bg-ink px-5 py-10">
       <div className="w-full max-w-md">
         <div className="mb-5 flex items-end justify-between gap-4 text-white">
-          <p className="sign text-4xl text-gada">{t(s.nameBn, s.nameEn)}</p>
+          <p className="text-gada"><Logo dark name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-12 w-auto" /></p>
           <form action={setLang}><input type="hidden" name="lang" value={lang === "bn" ? "en" : "bn"} /><button className="link hover:text-gada">{lang === "bn" ? "English" : "বাংলা"}</button></form>
         </div>
         <div className="rounded-lg bg-white p-7">
