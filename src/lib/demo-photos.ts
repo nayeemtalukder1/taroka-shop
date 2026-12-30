@@ -47,3 +47,5 @@ export const colourShot = (images: string[], colour: string) => images.findIndex
 export const isDemoPhoto = (src: string) => src.startsWith("https://images.unsplash.com/");
 /** The same photo at the size it is shown, so small cards do not download large files. */
 export const sized = (src: string, w: number, h = Math.round((w * 5) / 6)) => (isDemoPhoto(src) ? src.replace(/w=\d+&h=\d+/, `w=${w}&h=${h}`) : src);
+/** The same studio picture with its white background removed (public/cutouts), or null for any other picture. */
+export const cutout = (src: string | null | undefined) => (src && isStudioShot(src) ? src.replace("/samples/", "/cutouts/") : null);
