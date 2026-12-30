@@ -61,7 +61,7 @@ export default async function ProductPage({ params }: Props) {
           {canReview && <ReviewForm productId={p.id} lang={lang} />}
         </section>
       </div>
-      {related.items.length > 0 && <section className="pt-16"><h2 className="sign mb-6 text-3xl">{t("একই ধরনের আরও", "More like this")}</h2><ProductGrid items={related.items} lang={lang} morph /></section>}
+      {related.items.length > 0 && <section className="pt-16"><h2 className="rise sign mb-6 text-3xl">{t("একই ধরনের আরও", "More like this")}</h2><ProductGrid items={related.items} lang={lang} morph /></section>}
     </div>
   );
 }

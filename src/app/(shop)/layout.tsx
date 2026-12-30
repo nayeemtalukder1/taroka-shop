@@ -14,7 +14,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   return (
     <div className="flex min-h-dvh flex-col">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("মূল অংশে যান", "Skip to content")}</a>
-      <header className="border-b border-line bg-white md:sticky md:top-0 md:z-30">
+      <header className="site-header border-b border-line bg-white md:sticky md:top-0 md:z-30">
         <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-3 py-3 md:gap-x-5">
           <Link href="/" className="block text-brand"><Logo name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-[1.8rem] w-auto md:h-12" /></Link>
           <form action="/products" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto md:flex-1">
@@ -46,7 +46,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
           <p className="text-white/80">{t("এটি একটি ডেমো দোকান। পণ্য ও ব্র্যান্ডগুলো কাল্পনিক, কোনো অর্ডার পাঠানো হয় না। ছবিগুলোও নমুনা।", "This is a demo shop. Its products and brands are invented, and no order is shipped. The photos are samples too.")}</p>
         </div>
       </footer>
-      {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="fixed bottom-4 right-4 z-20 rounded-full bg-pata px-5 py-3 font-semibold text-white shadow-lg">WhatsApp</a>}
+      {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noreferrer" className="fixed bottom-4 right-4 z-20 rounded-full bg-pata px-5 py-3 font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:scale-[1.03]">WhatsApp</a>}
     </div>
   );
 }

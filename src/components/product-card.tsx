@@ -17,11 +17,15 @@ export function ProductPhoto({ images, art, color, alt, width = 640, eager, clas
 export function ProductCard({ p, lang, big, morph }: { p: Card; lang: Lang; big?: boolean; morph?: boolean }) {
   const t = translator(lang);
   const off = p.compareAt && p.compareAt > p.price ? Math.round((1 - p.price / p.compareAt) * 100) : 0;
-  const photo = <div className="absolute inset-0"><ProductPhoto images={p.images} art={p.art} color={p.color} alt="" width={big ? 1200 : 640} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.03]" /></div>;
+  const photo = <div className="absolute inset-0"><ProductPhoto images={p.images} art={p.art} color={p.color} alt="" width={big ? 1200 : 640} className="h-full w-full transition duration-500 ease-out group-hover:scale-[1.07]" /></div>;
+  // Pointing at a product with pictures in more than one colour shows the next colour.
+  const other = p.images[1] && isStudioShot(p.images[1]) && <div aria-hidden className="absolute inset-0 bg-mist opacity-0 transition-opacity duration-500 group-hover:opacity-100"><ProductPhoto images={[p.images[1]]} art={p.art} color={p.color} alt="" className="h-full w-full transition duration-500 ease-out group-hover:scale-[1.07]" /></div>;
   return (
-    <article className={`group relative flex flex-col ${big ? "col-span-2 row-span-2" : ""}`}>
+    <article className={`rise lift group relative flex flex-col rounded-xl border border-line bg-white p-2.5 pb-4 sm:p-3 sm:pb-4 ${big ? "col-span-2 row-span-2" : ""}`}>
       <div className={`relative overflow-hidden rounded-lg bg-mist ${big ? "min-h-64 flex-1" : "aspect-[6/5]"}`}>
         {morph ? <ViewTransition name={`product-${p.id}`} share="product" default="none">{photo}</ViewTransition> : photo}
+        {other}
+        <span aria-hidden className="absolute inset-x-3 bottom-3 hidden translate-y-4 rounded-md bg-brand py-2 text-center font-semibold text-white opacity-0 transition duration-300 ease-out group-hover:translate-y-0 group-hover:opacity-100 [@media(hover:hover)]:lg:block">{t("বিস্তারিত দেখুন", "See details")}</span>
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1 text-sm font-semibold">
           {off > 0 && <span className="rounded bg-brand text-white px-2.5 py-0.5">{t(`${num(off, lang)}% ছাড়`, `${off}% off`)}</span>}
           {p.condition === "used" && <span className="rounded bg-ink px-2.5 py-0.5 text-white">{t("ব্যবহৃত", "Used")}</span>}
@@ -41,5 +45,5 @@ export function ProductCard({ p, lang, big, morph }: { p: Card; lang: Lang; big?
 }
 /** `lead` gives the first product a double-size place. Use `morph` on one grid a page: a product may carry its transition name only once. */
 export function ProductGrid({ items, lang, lead, morph }: { items: Card[]; lang: Lang; lead?: boolean; morph?: boolean }) {
-  return <div className="grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:grid-cols-4 lg:gap-x-6">{items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} big={lead && i === 0} morph={morph} />)}</div>;
+  return <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-5">{items.map((p, i) => <ProductCard key={p.id} p={p} lang={lang} big={lead && i === 0} morph={morph} />)}</div>;
 }
