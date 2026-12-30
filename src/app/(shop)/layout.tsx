@@ -16,7 +16,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">{t("মূল অংশে যান", "Skip to content")}</a>
       <header className="border-b border-line bg-white md:sticky md:top-0 md:z-30">
         <div className="wrap flex flex-wrap items-center gap-x-2 gap-y-3 py-3 md:gap-x-5">
-          <Link href="/" className="block text-rani"><Logo name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-[1.625rem] w-auto md:h-11" /></Link>
+          <Link href="/" className="block text-rani"><Logo name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-[1.8rem] w-auto md:h-12" /></Link>
           <form action="/products" role="search" className="order-last flex w-full gap-2 md:order-none md:w-auto md:flex-1">
             <input name="q" type="search" className="field" aria-label={t("পণ্য খুঁজুন", "Search products")} placeholder={t("ফোন, ল্যাপটপ, চার্জার খুঁজুন", "Search phones, laptops, chargers")} />
             <button className="btn btn-quiet">{t("খুঁজুন", "Search")}</button>
@@ -33,7 +33,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <footer className="mt-20 bg-ink text-white">
         <div className="wrap grid gap-10 py-12 sm:grid-cols-3">
           <div>
-            <p className="text-gada"><Logo dark name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-12 w-auto" /></p>
+            <p className="text-gada"><Logo dark name={t(s.nameBn, s.nameEn)} nameEn={s.nameEn} className="h-14 w-auto" /></p>
             {t(s.addressBn, s.addressEn) && <p className="mt-2">{t(s.addressBn, s.addressEn)}</p>}
             {s.phone && <p className="mt-2"><a className="link hover:text-gada" href={`tel:${s.phone}`}>{s.phone}</a></p>}
             {s.email && <p><a className="link hover:text-gada" href={`mailto:${s.email}`}>{s.email}</a></p>}
