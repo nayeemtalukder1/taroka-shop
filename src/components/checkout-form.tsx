@@ -49,7 +49,7 @@ export function CheckoutForm({ lang, me, online, test }: { lang: Lang; me: Me; o
         </fieldset>
         <fieldset><legend className="mb-3 text-2xl font-bold">{t("কীভাবে টাকা দেবেন", "How to pay")}</legend>
           {[["cod", t("ক্যাশ অন ডেলিভারি", "Cash on delivery"), t("পণ্য হাতে পেয়ে টাকা দেবেন।", "Pay when the parcel arrives.")], ...(online ? [["sslcommerz", t("কার্ড, বিকাশ বা নগদ", "Card, bKash or Nagad"), test ? t("পরীক্ষামূলক মোড: আসল টাকা কাটবে না।", "Test mode: no real money is taken.") : t("SSLCommerz এর নিরাপদ পেজে টাকা দেবেন।", "You pay on SSLCommerz's page.")]] : [])].map(([id, a, b]) => (
-            <label key={id} className="mb-2 flex cursor-pointer gap-3 rounded-md border-[1.5px] border-line p-4 has-checked:border-rani has-checked:bg-[#fdf1f6]"><input type="radio" name="payMethod" value={id} checked={pay === id} onChange={() => setPay(id)} className="mt-1 size-5 accent-rani" /><span><strong className="font-semibold">{a}</strong><br />{b}</span></label>))}
+            <label key={id} className="mb-2 flex cursor-pointer gap-3 rounded-md border-[1.5px] border-line p-4 has-checked:border-brand has-checked:bg-[#eaf3ff]"><input type="radio" name="payMethod" value={id} checked={pay === id} onChange={() => setPay(id)} className="mt-1 size-5 accent-brand" /><span><strong className="font-semibold">{a}</strong><br />{b}</span></label>))}
         </fieldset>
       </div>
       <div className="rounded-lg bg-mist p-6">

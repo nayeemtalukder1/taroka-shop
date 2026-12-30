@@ -16,7 +16,7 @@ export function HeroScene({ children, art, image, dayLabel, nightLabel }: { chil
     const r = box.current!.getBoundingClientRect();
     y.set(((e.clientX - r.left) / r.width - 0.5) * 70); x.set(-((e.clientY - r.top) / r.height - 0.5) * 36);
   };
-  return <section ref={box} onPointerMove={follow} onPointerLeave={() => { x.set(10); y.set(night ? 24 : -26); }} className="relative overflow-hidden bg-rani text-white">
+  return <section ref={box} onPointerMove={follow} onPointerLeave={() => { x.set(10); y.set(night ? 24 : -26); }} className="relative overflow-hidden bg-brand text-white">
     <Sky />
     <div className="wrap relative grid items-center gap-4 py-10 md:min-h-[34rem] md:grid-cols-[1.2fr_1fr] md:py-0">
       <div>{children}</div>
@@ -25,9 +25,9 @@ export function HeroScene({ children, art, image, dayLabel, nightLabel }: { chil
           {image
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={image} alt="" className="absolute inset-0 h-full w-full object-contain" />
-            : Array.from({ length: 9 }, (_, i) => <div key={i} className={`absolute inset-0 ${i === 8 ? "hero-front" : ""}`} style={{ transform: `translateZ(${(i - 8) * 3}px) scale(1.12)` }}><DeviceArt art={art} color={i === 8 ? "#f2f1f7" : "#a9a3b8"} className="h-full w-full" /></div>)}
+            : Array.from({ length: 9 }, (_, i) => <div key={i} className={`absolute inset-0 ${i === 8 ? "hero-front" : ""}`} style={{ transform: `translateZ(${(i - 8) * 3}px) scale(1.12)` }}><DeviceArt art={art} color={i === 8 ? "#eef4fb" : "#9fb0c8"} className="h-full w-full" /></div>)}
         </motion.div>
-        <NightSwitch night={night} turn={turn} dayLabel={dayLabel} nightLabel={nightLabel} className="absolute bottom-0 right-0 hover:bg-gada hover:text-ink md:bottom-6" />
+        <NightSwitch night={night} turn={turn} dayLabel={dayLabel} nightLabel={nightLabel} className="absolute bottom-0 right-0 hover:bg-accent hover:text-ink md:bottom-6" />
       </div>
     </div>
   </section>;

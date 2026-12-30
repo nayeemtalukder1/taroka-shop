@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 // Fixed places, so the server and the browser draw the same sky: left %, top %, size in px.
 const STARS = [[4, 12, 14], [11, 78, 10], [17, 6, 9], [23, 90, 16], [31, 10, 12], [38, 84, 9], [49, 34, 18], [47, 62, 10], [52, 8, 11], [55, 88, 14], [58, 40, 9], [61, 18, 12], [64, 72, 18], [69, 7, 10], [73, 92, 11], [86, 10, 20], [89, 58, 12], [92, 30, 10], [95, 80, 16], [97, 14, 9]];
 export const Sky = () => <><div aria-hidden className="hero-night absolute inset-0 bg-ink opacity-0" />
-  <div aria-hidden className="absolute inset-0">{STARS.map(([l, t, s], i) => <svg key={i} viewBox="0 0 24 24" width={s} height={s} className={`hero-star absolute opacity-0 ${i % 3 ? "text-white" : "text-gada"}`} style={{ left: `${l}%`, top: `${t}%`, transform: "scale(0)" }}><path fill="currentColor" d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" /></svg>)}</div></>;
+  <div aria-hidden className="absolute inset-0">{STARS.map(([l, t, s], i) => <svg key={i} viewBox="0 0 24 24" width={s} height={s} className={`hero-star absolute opacity-0 ${i % 3 ? "text-white" : "text-accent"}`} style={{ left: `${l}%`, top: `${t}%`, transform: "scale(0)" }}><path fill="currentColor" d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" /></svg>)}</div></>;
 
 /** The shop is named for a star, so its front door turns from day to night. It plays by itself at the times in `plan`, then the visitor has the switch. */
 export function useNight(box: RefObject<HTMLElement | null>, plan: number[], scene: unknown = null) {

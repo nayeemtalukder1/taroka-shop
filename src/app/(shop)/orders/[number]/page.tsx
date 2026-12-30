@@ -18,11 +18,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const pick = (l: [string, string]) => t(l[0], l[1]);
   return (
     <div className="wrap max-w-4xl pt-9">
-      {sp.new && o.status !== "cancelled" && <p className="mb-6 rounded-lg bg-gada px-6 py-5 text-xl font-semibold">{t("অর্ডার পেয়েছি। নিচের নম্বরটি রেখে দিন।", "We have your order. Keep the number below.")}</p>}
+      {sp.new && o.status !== "cancelled" && <p className="mb-6 rounded-lg bg-accent px-6 py-5 text-xl font-semibold">{t("অর্ডার পেয়েছি। নিচের নম্বরটি রেখে দিন।", "We have your order. Keep the number below.")}</p>}
       <h1 className="sign text-4xl">{o.number}</h1>
       <p className="text-soft">{day(o.createdAt, lang, true)}</p>
       {o.status === "cancelled" ? <p className="mt-6 rounded-md border-l-4 border-danger bg-[#fbeceb] px-4 py-3 font-semibold text-danger">{o.payStatus === "failed" ? t("পেমেন্ট হয়নি, তাই অর্ডারটি বাতিল।", "Payment did not go through, so this order is cancelled.") : t("এই অর্ডারটি বাতিল হয়েছে।", "This order is cancelled.")}</p>
-        : <ol className="mt-7 grid grid-cols-4 gap-1.5">{steps.map((s, i) => <li key={s} aria-current={i === at ? "step" : undefined} className={`border-t-[6px] pt-2 ${i <= at ? "border-rani font-semibold" : "border-line text-soft"}`}>{pick(orderStatusLabel[s])}</li>)}</ol>}
+        : <ol className="mt-7 grid grid-cols-4 gap-1.5">{steps.map((s, i) => <li key={s} aria-current={i === at ? "step" : undefined} className={`border-t-[6px] pt-2 ${i <= at ? "border-brand font-semibold" : "border-line text-soft"}`}>{pick(orderStatusLabel[s])}</li>)}</ol>}
       <div className="mt-9 grid gap-10 md:grid-cols-[1.5fr_1fr]">
         <section><h2 className="mb-2 text-xl font-bold">{t("পণ্য", "Items")}</h2>
           <ul>{items.map((i) => <li key={i.id} className="flex justify-between gap-4 border-b border-line py-3"><span><strong className="font-semibold">{i.name}</strong><br /><span className="text-soft">{i.detail && `${i.detail}, `}{t(`${num(i.qty, lang)}টি`, `qty ${i.qty}`)}</span></span><span className="price">{money(i.price * i.qty, lang)}</span></li>)}</ul>

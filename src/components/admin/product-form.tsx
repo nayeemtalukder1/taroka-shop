@@ -38,7 +38,7 @@ export function ProductForm({ initial, cats, lang, canEdit }: { initial: Product
         {text("summaryBn", t("এক লাইনের পরিচয় (বাংলা)", "One-line summary (Bangla)"))}{text("summaryEn", t("এক লাইনের পরিচয় (ইংরেজি)", "One-line summary (English)"))}
         <label className="block"><span className="label">{t("অবস্থা", "Visibility")}</span><select className="field" value={p.status} onChange={(e) => set("status", e.target.value as "draft")}><option value="draft">{t("ড্রাফট, ক্রেতা দেখবে না", "Draft, hidden from shoppers")}</option><option value="active">{t("দোকানে চালু", "Live in the shop")}</option><option value="archived">{t("আর্কাইভ", "Archived")}</option></select></label>
         <label className="block"><span className="label">{t("নতুন না ব্যবহৃত", "New or used")}</span><select className="field" value={p.condition} onChange={(e) => set("condition", e.target.value as "new")}><option value="new">{t("নতুন", "New")}</option><option value="used">{t("ব্যবহৃত", "Used")}</option></select></label>
-        <label className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-rani" checked={p.featured} onChange={(e) => set("featured", e.target.checked)} />{t("হোমপেজে দেখান", "Show on the home page")}</label>
+        <label className="flex items-center gap-2"><input type="checkbox" className="size-5 accent-brand" checked={p.featured} onChange={(e) => set("featured", e.target.checked)} />{t("হোমপেজে দেখান", "Show on the home page")}</label>
       </section>
       <section><h2 className="mb-2 text-xl font-bold">{t("ছবি", "Photos")}</h2>
         <div className="mb-3 flex flex-wrap gap-3">{p.images.map((src, i) => <figure key={src} className="w-28 text-center">

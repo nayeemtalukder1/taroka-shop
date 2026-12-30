@@ -7,5 +7,5 @@ import { useCart } from "./cart-store";
 
 export function CartLink({ lang }: { lang: Lang }) {
   const total = useCart().reduce((n, l) => n + l.qty, 0);
-  return <MotionConfig reducedMotion="user"><Link id="cart-link" href="/cart" className="btn btn-small gap-2 whitespace-nowrap"><ShoppingBag aria-hidden className="size-5" /><span className="sr-only sm:not-sr-only">{lang === "bn" ? "কার্ট" : "Cart"}</span>{total > 0 && <motion.span key={total} initial={{ scale: 1.9 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 13 }} className="price grid h-6 min-w-6 place-items-center rounded-full bg-gada px-1.5 text-sm text-ink">{num(total, lang)}</motion.span>}</Link></MotionConfig>;
+  return <MotionConfig reducedMotion="user"><Link id="cart-link" href="/cart" className="btn btn-small gap-2 whitespace-nowrap"><ShoppingBag aria-hidden className="size-5" /><span className="sr-only sm:not-sr-only">{lang === "bn" ? "কার্ট" : "Cart"}</span>{total > 0 && <motion.span key={total} initial={{ scale: 1.9 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 13 }} className="price grid h-6 min-w-6 place-items-center rounded-full bg-accent px-1.5 text-sm text-ink">{num(total, lang)}</motion.span>}</Link></MotionConfig>;
 }

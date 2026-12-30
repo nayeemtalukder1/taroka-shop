@@ -6,7 +6,7 @@ import { DeviceArt } from "./device-art";
 import { WakeGroup } from "./shop/wake";
 
 /** The pale version of a product's colour that sits behind its picture. */
-export const tintOf = (color: string) => `color-mix(in oklab, ${color} 20%, #f7f6fa)`;
+export const tintOf = (color: string) => `color-mix(in oklab, ${color} 20%, #f5f9fd)`;
 
 export function ProductPhoto({ images, art, color, alt, className = "" }: { images: string[]; art: string; color: string; alt: string; className?: string }) {
   return images[0]
@@ -25,11 +25,11 @@ export function ProductCard({ p, lang, big, morph }: { p: Card; lang: Lang; big?
       <div className={`relative overflow-hidden rounded-lg ${big ? "min-h-64 flex-1" : "aspect-[6/5]"}`} style={{ background: tintOf(p.color) }}>
         {morph ? <ViewTransition name={`product-${p.id}`} share="product" default="none">{photo}</ViewTransition> : photo}
         <div className="absolute left-0 top-3 flex flex-col items-start gap-1 text-sm font-semibold">
-          {off > 0 && <span className="rounded-r bg-gada px-2.5 py-0.5">{t(`${num(off, lang)}% ছাড়`, `${off}% off`)}</span>}
+          {off > 0 && <span className="rounded-r bg-accent px-2.5 py-0.5">{t(`${num(off, lang)}% ছাড়`, `${off}% off`)}</span>}
           {p.condition === "used" && <span className="rounded-r bg-ink px-2.5 py-0.5 text-white">{t("ব্যবহৃত", "Used")}</span>}
         </div>
       </div>
-      <h3 className={`mt-3 group-hover:text-rani ${big ? "sign text-3xl" : "text-lg font-semibold"}`}>
+      <h3 className={`mt-3 group-hover:text-brand ${big ? "sign text-3xl" : "text-lg font-semibold"}`}>
         <Link href={`/products/${p.slug}`} className="after:absolute after:inset-0">{p.name}</Link>
       </h3>
       <p className="line-clamp-2 text-[.95rem] leading-snug text-soft">{t(p.summaryBn, p.summaryEn)}</p>

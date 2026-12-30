@@ -30,15 +30,15 @@ export default async function Home() {
       {showing && <Showcase items={show} lang={lang} />}
       {main && (
         <HeroScene art={main.art} image={main.image} dayLabel={t("দিন করুন", "Make it day")} nightLabel={t("রাত করুন", "Make it night")}>
-          <h2 className="sign text-[clamp(3rem,8vw,6.75rem)] !leading-[1.18] text-gada">{t(main.titleBn, main.titleEn)}</h2>
+          <h2 className="sign text-[clamp(3rem,8vw,6.75rem)] !leading-[1.18] text-accent">{t(main.titleBn, main.titleEn)}</h2>
           <p className="mt-4 text-xl font-medium">{t(main.textBn, main.textEn)}</p>
-          <Link href={main.href} className="btn mt-7 !bg-white !text-ink hover:!bg-gada">{t("দেখে নিন", "Take a look")}</Link>
+          <Link href={main.href} className="btn mt-7 !bg-white !text-ink hover:!bg-accent">{t("দেখে নিন", "Take a look")}</Link>
         </HeroScene>
       )}
       <nav aria-label={t("ক্যাটাগরি অনুযায়ী কিনুন", "Shop by category")} className="bg-ink text-white">
         <WakeGroup as="ul" className="wrap grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-7">
           {cats.map((c) => (
-            <li key={c.id}><Link href={`/products?category=${c.slug}`} className="wake flex flex-col items-center gap-1 py-5 font-semibold hover:text-gada">
+            <li key={c.id}><Link href={`/products?category=${c.slug}`} className="wake flex flex-col items-center gap-1 py-5 font-semibold hover:text-accent">
               <DeviceArt art={c.art} color={tint[c.art] ?? "#c9ccd4"} className="h-16" />{t(c.nameBn, c.nameEn)}
             </Link></li>
           ))}
@@ -53,7 +53,7 @@ export default async function Home() {
       </section>
       {rest.map((b) => (
         <section key={b.id} className="wrap pt-16">
-          <Link href={b.href} className="grid items-center overflow-hidden rounded-lg bg-gada px-6 py-10 hover:bg-[#f0ae13] md:grid-cols-[1.4fr_1fr] md:px-12">
+          <Link href={b.href} className="grid items-center overflow-hidden rounded-lg bg-accent px-6 py-10 hover:bg-[#33d1f8] md:grid-cols-[1.4fr_1fr] md:px-12">
             <div><h2 className="sign text-3xl md:text-6xl">{t(b.titleBn, b.titleEn)}</h2><p className="mt-3 text-lg">{t(b.textBn, b.textEn)}</p></div>
             {b.image
               // eslint-disable-next-line @next/next/no-img-element

@@ -25,14 +25,14 @@ export function SalesPanel({ days, lang }: { days: SalesDay[]; lang: Lang }) {
       {/* The sliding pill follows KokonutUI's Metric Card (MIT). */}
       <div role="group" aria-label={t("সময়", "Period")} className="relative flex rounded-full bg-mist p-1">
         <span aria-hidden className="absolute inset-y-1 left-1 w-[4.5rem] rounded-full bg-ink transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ transform: `translateX(${PERIODS.indexOf(period) * 100}%)` }} />
-        {PERIODS.map((p) => <button key={p} type="button" aria-pressed={p === period} onClick={() => setPeriod(p)} className={`relative min-h-9 w-[4.5rem] rounded-full font-semibold transition-colors ${p === period ? "text-white" : "hover:text-rani"}`}>{t(`${num(p, lang)} দিন`, `${p} days`)}</button>)}
+        {PERIODS.map((p) => <button key={p} type="button" aria-pressed={p === period} onClick={() => setPeriod(p)} className={`relative min-h-9 w-[4.5rem] rounded-full font-semibold transition-colors ${p === period ? "text-white" : "hover:text-brand"}`}>{t(`${num(p, lang)} দিন`, `${p} days`)}</button>)}
       </div>
     </div>
     <div className="mt-5" aria-hidden><AreaChart key={period} data={data} aspectRatio="auto" style={{ height: 260 }} margin={{ top: 12, right: 26, bottom: 36, left: 26 }} animationDuration={900}>
       <Grid horizontal numTicksRows={4} />
-      <Area dataKey="total" fill="var(--color-rani)" stroke="var(--color-rani)" fillOpacity={0.28} strokeWidth={2.5} />
+      <Area dataKey="total" fill="var(--color-brand)" stroke="var(--color-brand)" fillOpacity={0.28} strokeWidth={2.5} />
       <XAxis numTicks={4} labels={labels} />
-      <ChartTooltip dateLabels={labels} datePillAnimation="static" indicatorColor="var(--color-rani)" content={({ index }) => <div className="px-3 py-2"><p className="text-sm text-soft">{now[index]?.label}</p><p className="price text-lg">{money(now[index]?.total ?? 0, lang)}</p><p className="text-sm">{t(`${num(now[index]?.orders ?? 0, lang)}টি অর্ডার`, `${now[index]?.orders ?? 0} orders`)}</p></div>} />
+      <ChartTooltip dateLabels={labels} datePillAnimation="static" indicatorColor="var(--color-brand)" content={({ index }) => <div className="px-3 py-2"><p className="text-sm text-soft">{now[index]?.label}</p><p className="price text-lg">{money(now[index]?.total ?? 0, lang)}</p><p className="text-sm">{t(`${num(now[index]?.orders ?? 0, lang)}টি অর্ডার`, `${now[index]?.orders ?? 0} orders`)}</p></div>} />
     </AreaChart></div>
     <details className="mt-2"><summary>{t("তালিকা হিসেবে দেখুন", "Show as a table")}</summary><table className="tbl mt-2 max-w-md"><tbody>{now.filter((d) => d.orders).map((d) => <tr key={d.key}><td>{d.label}</td><td className="price text-right">{money(d.total, lang)}</td></tr>)}</tbody></table></details>
   </section>;

@@ -18,7 +18,7 @@ export function CartView({ lang }: { lang: Lang }) {
         <li key={i.variantId} className="grid grid-cols-[5.5rem_1fr] gap-4 border-b border-line py-5 sm:grid-cols-[7rem_1fr_auto]">
           <div className="grid aspect-square place-items-center overflow-hidden rounded-md bg-mist"><ProductPhoto images={i.images} art={i.art} color={i.color} alt="" className="h-full w-full p-2" /></div>
           <div>
-            <Link href={`/products/${i.slug}`} className="text-lg font-semibold hover:text-rani">{i.name}</Link>
+            <Link href={`/products/${i.slug}`} className="text-lg font-semibold hover:text-brand">{i.name}</Link>
             <p className="text-soft">{i.detail}</p>
             <div className="mt-2 flex items-center gap-1">
               <button className="btn btn-quiet btn-small w-11 !px-0" aria-label={t(`${i.name} একটি কমান`, `One fewer ${i.name}`)} onClick={() => cart.set(i.variantId, i.qty - 1)}>−</button>

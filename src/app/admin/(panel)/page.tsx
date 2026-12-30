@@ -42,7 +42,7 @@ export default async function Dashboard() {
   const best = Math.max(...top.map((x) => x.total), 1);
   return <>
     <h1 className="sign mb-6 text-3xl">{t("ড্যাশবোর্ড", "Dashboard")}</h1>
-    <DrawIcons className="mb-5 grid grid-cols-2 gap-3 lg:gap-5 xl:grid-cols-4">{stats.map(({ icon: Icon, label, value, href }) => <div key={label} className="relative rounded-xl bg-mist p-4 lg:p-5"><Icon aria-hidden className="mb-3 size-7 text-rani" /><p className="price text-3xl leading-tight">{value}</p><p>{href ? <Link className="link after:absolute after:inset-0" href={href}>{label}</Link> : label}</p></div>)}</DrawIcons>
+    <DrawIcons className="mb-5 grid grid-cols-2 gap-3 lg:gap-5 xl:grid-cols-4">{stats.map(({ icon: Icon, label, value, href }) => <div key={label} className="relative rounded-xl bg-mist p-4 lg:p-5"><Icon aria-hidden className="mb-3 size-7 text-brand" /><p className="price text-3xl leading-tight">{value}</p><p>{href ? <Link className="link after:absolute after:inset-0" href={href}>{label}</Link> : label}</p></div>)}</DrawIcons>
     <div className="grid gap-5 xl:grid-cols-[1.9fr_1fr]"><SalesPanel days={days} lang={lang} /><StatusRings counts={Object.fromEntries(statuses.map((x) => [x.status, x.n]))} lang={lang} /></div>
     <div className="mt-11 grid gap-10 xl:grid-cols-2">
       <section><h2 className="mb-4 text-xl font-bold">{t("সবচেয়ে বেশি বিক্রি, গত ৩০ দিন", "Best sellers, last 30 days")}</h2><GrowBars rows={top.map((x) => ({ name: x.name, note: t(`${num(x.qty, lang)}টি`, `${x.qty} sold`), value: money(x.total, lang), share: x.total / best }))} />{!top.length && <p className="text-soft">{t("এখনও বিক্রি নেই।", "No sales yet.")}</p>}</section>

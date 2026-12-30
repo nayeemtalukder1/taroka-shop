@@ -1,6 +1,6 @@
 /** Plain drawings used until a real photo is uploaded in the admin panel. */
 export function DeviceArt({ art, color, className }: { art: string; color: string; className?: string }) {
-  const edge = "rgba(34,21,51,.35)", screen = "#2c1f3f", glow = "#f7b92c", pink = "#c4125f";
+  const edge = "rgba(3,21,51,.35)", screen = "#0b2a63", glow = "#01c4f5", pink = "#0060ec";
   const shapes: Record<string, React.ReactNode> = {
     laptop: <><g className="art-lid"><rect x="42" y="42" width="156" height="104" rx="7" fill={color} stroke={edge} /><rect x="49" y="49" width="142" height="90" rx="3" fill={screen} /><circle className="art-sun" cx="158" cy="71" r="10" fill={glow} /><path d="M49 139 112 84l30 26 24-18 25 24v23z" fill={pink} /></g><path d="M22 146h196l-9 15a6 6 0 0 1-5 3H36a6 6 0 0 1-5-3z" fill={color} stroke={edge} /><path d="M98 146h44v5H98z" fill={edge} /></>,
     phone: <><rect x="78" y="18" width="84" height="164" rx="13" fill={color} stroke={edge} /><rect x="84" y="24" width="72" height="152" rx="8" fill={screen} /><circle className="art-sun" cx="133" cy="66" r="12" fill={glow} /><path d="M84 128c20-22 38 8 72-18v58a8 8 0 0 1-8 8H92a8 8 0 0 1-8-8z" fill={pink} /></>,

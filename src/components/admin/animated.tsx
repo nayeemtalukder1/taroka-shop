@@ -29,7 +29,7 @@ export function GrowBars({ rows }: { rows: { name: string; note: string; value: 
     const run = animate(bars, { scaleX: (el: unknown) => [0, to(el)], duration: 900, delay: stagger(90), ease: "outExpo" });
     return () => { run.cancel(); };
   }, [rows]);
-  return <ul ref={box} className="space-y-4">{rows.map((r) => <li key={r.name}><div className="flex items-baseline gap-3"><span className="flex-1 font-semibold">{r.name}</span><span className="text-soft">{r.note}</span><span className="price">{r.value}</span></div><div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-mist"><div data-share={r.share} className="h-full origin-left rounded-full bg-rani" style={{ transform: "scaleX(0)" }} /></div></li>)}</ul>;
+  return <ul ref={box} className="space-y-4">{rows.map((r) => <li key={r.name}><div className="flex items-baseline gap-3"><span className="flex-1 font-semibold">{r.name}</span><span className="text-soft">{r.note}</span><span className="price">{r.value}</span></div><div aria-hidden className="mt-1.5 h-2 overflow-hidden rounded-full bg-mist"><div data-share={r.share} className="h-full origin-left rounded-full bg-brand" style={{ transform: "scaleX(0)" }} /></div></li>)}</ul>;
 }
 
 /** Eases each admin page in when you move between them (Motion). The first load is not animated, so nothing waits for scripts. */

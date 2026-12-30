@@ -11,7 +11,7 @@ import { NightSwitch, Sky, useNight } from "./sky";
 
 export type ShowItem = { id: number; slug: string; name: string; line: string; image: string | null; art: string; color: string; specs: { name: string; value: string }[]; variant: { id: number; label: string; price: number; compareAt: number | null; stock: number } };
 /** Backdrop, big lettering, small text. Shop colours only. */
-const LOOKS = [["#c4125f", "#f7b92c", "#ffffff"], ["#f7b92c", "#c4125f", "#221533"], ["#1f7a4d", "#f7b92c", "#ffffff"], ["#3b4d8f", "#f7b92c", "#ffffff"]];
+const LOOKS = [["#0060ec", "#a5e4ff", "#ffffff"], ["#01c4f5", "#031533", "#031533"], ["#043a98", "#01c4f5", "#ffffff"], ["#c3ebfe", "#0060ec", "#031533"]];
 
 /** One large product at a time with its name behind it; the round buttons change it. */
 export function Showcase({ items, lang }: { items: ShowItem[]; lang: Lang }) {
@@ -19,7 +19,7 @@ export function Showcase({ items, lang }: { items: ShowItem[]; lang: Lang }) {
   const [[at, way], setAt] = useState([0, 1]), [added, setAdded] = useState(false);
   const { night, still, stop, turn } = useNight(box, [1600, 5200], at);
   const spring = { stiffness: 60, damping: 14 }, x = useSpring(8, spring), y = useSpring(-22, spring);
-  const p = items[at], v = p.variant, look = LOOKS[at % LOOKS.length], big = night ? "#f7b92c" : look[1], small = night ? "#ffffff" : look[2];
+  const p = items[at], v = p.variant, look = LOOKS[at % LOOKS.length], big = night ? "#01c4f5" : look[1], small = night ? "#ffffff" : look[2];
   const go = (to: number, dir = to > at ? 1 : -1) => { stop(); setAdded(false); setAt([(to + items.length) % items.length, dir]); };
   const follow = (e: React.PointerEvent) => {
     if (still || e.pointerType !== "mouse") return;
@@ -42,16 +42,16 @@ export function Showcase({ items, lang }: { items: ShowItem[]; lang: Lang }) {
                 {p.image
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={p.image} alt="" draggable={false} className="hero-front absolute inset-0 h-full w-full object-contain" />
-                  : Array.from({ length: 8 }, (_, i) => <div key={i} className={`absolute inset-0 ${i === 7 ? "hero-front" : ""}`} style={{ transform: `translateZ(${(i - 7) * 3}px) scale(1.08)` }}><DeviceArt art={p.art} color={i === 7 ? p.color : `color-mix(in oklab, ${p.color} 70%, #221533)`} className="h-full w-full" /></div>)}
+                  : Array.from({ length: 8 }, (_, i) => <div key={i} className={`absolute inset-0 ${i === 7 ? "hero-front" : ""}`} style={{ transform: `translateZ(${(i - 7) * 3}px) scale(1.08)` }}><DeviceArt art={p.art} color={i === 7 ? p.color : `color-mix(in oklab, ${p.color} 70%, #031533)`} className="h-full w-full" /></div>)}
               </motion.div>
             </motion.div>
           </AnimatePresence>
         </motion.div>
-        {p.specs.length > 0 && <dl className="absolute right-0 top-[45%] hidden w-52 space-y-3 lg:block">{p.specs.map((s) => <div key={s.name} className="border-l-4 border-gada pl-3" style={{ borderColor: big }}><dt className="text-sm">{s.name}</dt><dd className="font-semibold leading-snug">{s.value}</dd></div>)}</dl>}
+        {p.specs.length > 0 && <dl className="absolute right-0 top-[45%] hidden w-52 space-y-3 lg:block">{p.specs.map((s) => <div key={s.name} className="border-l-4 border-accent pl-3" style={{ borderColor: big }}><dt className="text-sm">{s.name}</dt><dd className="font-semibold leading-snug">{s.value}</dd></div>)}</dl>}
       </div>
       <div className="mt-5 flex items-center justify-center gap-1.5 sm:gap-3">
         <button type="button" className={`${arrow} hidden sm:grid`} onClick={() => go(at - 1, -1)} aria-label={t("আগের পণ্য", "Previous product")}><ChevronLeft /></button>
-        <ul className="flex items-center gap-1.5 sm:gap-3">{items.map((i, n) => <li key={i.id}><button type="button" aria-pressed={n === at} aria-label={i.name} title={i.name} onClick={() => n !== at && go(n)} className={`relative grid place-items-center rounded-full bg-white transition-[width,height] duration-300 ${n === at ? "size-14 sm:size-[4.5rem]" : "size-10 hover:bg-gada sm:size-12"}`}>{n === at && <motion.span layoutId="show-ring" className="absolute -inset-1.5 rounded-full border-[3px] border-current" />}{i.image
+        <ul className="flex items-center gap-1.5 sm:gap-3">{items.map((i, n) => <li key={i.id}><button type="button" aria-pressed={n === at} aria-label={i.name} title={i.name} onClick={() => n !== at && go(n)} className={`relative grid place-items-center rounded-full bg-white transition-[width,height] duration-300 ${n === at ? "size-14 sm:size-[4.5rem]" : "size-10 hover:bg-accent sm:size-12"}`}>{n === at && <motion.span layoutId="show-ring" className="absolute -inset-1.5 rounded-full border-[3px] border-current" />}{i.image
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={i.image} alt="" className="h-3/4 w-3/4 object-contain" /> : <DeviceArt art={i.art} color={i.color} className="w-4/5" />}</button></li>)}</ul>
         <button type="button" className={`${arrow} hidden sm:grid`} onClick={() => go(at + 1, 1)} aria-label={t("পরের পণ্য", "Next product")}><ChevronRight /></button>
@@ -63,7 +63,7 @@ export function Showcase({ items, lang }: { items: ShowItem[]; lang: Lang }) {
           <div className="flex gap-2">
             <Link href={`/products/${p.slug}`} className="btn !bg-white !text-ink hover:!bg-mist">{t("দেখে নিন", "Take a look")}</Link>
             {added ? <Link href="/cart" className="btn !bg-pata !text-white ring-2 ring-white">{t("কার্ট দেখুন", "View cart")}</Link>
-              : <button type="button" disabled={!v.stock} onClick={() => { cart.add(v.id); setAdded(true); flyToCart(stage.current?.querySelector(".hero-front")); }} className={`btn ${night ? "!bg-gada !text-ink hover:!bg-white" : "!bg-ink !text-white hover:!bg-[#3a2756]"}`}>{v.stock ? t("কার্টে যোগ করুন", "Add to cart") : t("স্টক শেষ", "Out of stock")}</button>}
+              : <button type="button" disabled={!v.stock} onClick={() => { cart.add(v.id); setAdded(true); flyToCart(stage.current?.querySelector(".hero-front")); }} className={`btn ${night ? "!bg-accent !text-ink hover:!bg-white" : "!bg-ink !text-white hover:!bg-[#0d2a5c]"}`}>{v.stock ? t("কার্টে যোগ করুন", "Add to cart") : t("স্টক শেষ", "Out of stock")}</button>}
           </div>
         </div>
         <p role="status" className="sr-only">{added && t("কার্টে যোগ হয়েছে।", "Added to cart.")}</p>
